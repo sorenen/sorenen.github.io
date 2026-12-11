@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SOREN EN — Site coming soon</title>
+<meta name="description" content="SOREN EN — site coming soon.">
+<style>
+  :root { --ink: #141414; --paper: #faf9f6; --pendant: 56px; --gap: 36px; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  body { font: 400 1rem/1.6 Inter, Arial, sans-serif; }
+
+  /* One fixed box holds the seam and the pendant, so both share the same midpoint */
+  .stage {
+    position: fixed; inset: 0;
+    background: linear-gradient(var(--ink) 50%, var(--paper) 50%);
+  }
+  .pendant {
+    position: absolute; top: 50%; left: 50%;
+    width: var(--pendant); height: var(--pendant);
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: linear-gradient(var(--paper) 50%, var(--ink) 50%);
+  }
+  h1, p { position: absolute; left: 0; right: 0; margin: 0; text-align: center; }
+  h1 {
+    bottom: calc(50% + var(--pendant) / 2 + var(--gap));
+    color: var(--paper);
+    font: 400 clamp(2rem, 7vw, 3.5rem)/1 Gloock, Georgia, "Times New Roman", serif;
+    letter-spacing: .06em;
+  }
+  p {
+    top: calc(50% + var(--pendant) / 2 + var(--gap));
+    color: var(--ink);
+    font-weight: 500; letter-spacing: .08em; text-transform: uppercase; font-size: .875rem;
+  }
+  footer {
+    position: absolute; bottom: 16px; left: 0; right: 0;
+    text-align: center; color: var(--ink); font-size: .75rem;
+  }
+</style>
+</head>
+<body>
+<main class="stage">
+  <h1>SOREN EN</h1>
+  <div class="pendant" aria-hidden="true"></div>
+  <p>Site coming soon</p>
+  <footer>© 2026 BRYAN NIPPERS (SOREN EN)</footer>
+</main>
+</body>
+</html>
