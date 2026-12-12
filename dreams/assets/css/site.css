@@ -218,12 +218,14 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .chapter p{margin:0 0 1.15em;text-wrap:pretty}
 .chapter p:last-child{margin-bottom:0}
 .chapter em{font-style:italic}
-.chapter .lead{font-size:clamp(1.125rem,1.55vw,1.25rem);line-height:1.55;color:var(--fg)}
 
 /* Asides: indented, quieter */
 .aside{margin:clamp(28px,4vw,40px) 0 clamp(28px,4vw,40px) clamp(0px,3vw,28px);padding:2px 0 2px 22px;border-left:1px solid var(--muted);color:var(--aside);font-size:.9375rem;line-height:1.62}
 .aside p{margin:0 0 .9em}.aside p:last-child{margin:0}
 .aside strong{color:var(--fg);font-weight:500}
+.chapter .pullquote{margin:clamp(40px,6vw,64px) auto;max-width:24ch;text-align:center;font:400 clamp(1.5rem,2.6vw,2rem)/1.3 Gloock,Georgia,serif;color:var(--fg);text-wrap:balance}
+.chapter .pullquote::before,.chapter .pullquote::after{content:"";display:block;width:48px;height:1px;margin:0 auto 24px;background:var(--muted)}
+.chapter .pullquote::after{margin:24px auto 0}
 
 /* Figures */
 .fig{margin:clamp(36px,5vw,60px) 0}
@@ -312,7 +314,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .tracklist .title-track .t{font-size:clamp(30px,4vw,46px)}
 .tracklist .title-track .dark{padding:clamp(14px,2vw,22px) 0 clamp(3px,.5vw,6px)}
 .tracklist .title-track .light{padding:clamp(3px,.5vw,6px) 0 clamp(14px,2vw,22px)}
-.tracklist .title-track .light::before{content:"";position:absolute;left:-2px;top:0;width:16px;height:16px;transform:translateY(-50%);border-radius:50%;background:linear-gradient(var(--paper) 50%,var(--ink) 50%)}
+/* 06 scaled with its larger title, in the same number-to-title ratio as the other tracks (12.5px to 24–34px) */
+.tracklist .title-track .n{font-size:clamp(15.5px,1.5vw,17px)}
 
 /* ---------- Song gallery (Chapter 8) ---------- */
 .gallery{grid-column:wide-start/wide-end;margin-top:clamp(52px,7vw,88px)}
