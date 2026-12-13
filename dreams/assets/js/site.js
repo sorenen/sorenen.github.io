@@ -392,7 +392,7 @@ if (grid && modal && SONGS.length) {
       img.src = `assets/logic/preview/${s.image}-2400w.webp`;
       img.alt = `Logic Pro session for ${s.title}: the full arrangement of tracks and regions`;
       full.href = `assets/logic/${s.image}.webp`;
-      hint.textContent = coarse ? 'Tap or pinch to zoom · drag to move' : 'Click or pinch to zoom · drag or scroll to move';
+      hint.textContent = coarse ? 'Tap or pinch to zoom · swipe to change song' : 'Click or pinch to zoom · drag or scroll to move';
       stage.scrollTo(0, 0);
       layout();
     }
@@ -449,6 +449,23 @@ if (grid && modal && SONGS.length) {
       zoomTo(pinch.z * dist(e.touches) / pinch.d, px, py);
     }, { passive: false });
     stage.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; });
+    // One-finger swipe at fit size: left → Next song, right → Previous song
+    // (when zoomed in, dragging pans the image instead)
+    let swipe = null;
+    stage.addEventListener('touchstart', e => {
+      swipe = e.touches.length === 1 && z <= 1.01 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
+    }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (!swipe || e.touches.length) return;
+      const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y;
+      const ok = Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5 && Date.now() - swipe.t < 800;
+      swipe = null;
+      if (!ok) return;
+      suppressClick = true;
+      setTimeout(() => { suppressClick = false; }, 400);
+      $(dx < 0 ? '#sm-next' : '#sm-prev').click();
+    });
+    stage.addEventListener('touchcancel', () => { swipe = null; });
     addEventListener('resize', () => { if (modal.open && song) zoomTo(z); });
 
     return { load, layout, clear() { song = null; img.removeAttribute('src'); } };
@@ -463,13 +480,14 @@ if (grid && modal && SONGS.length) {
     if (!s.clips.length) return '<p class="sm-empty">Clips coming soon.</p>';
     const name = 'sm-v-' + s.slug;
     const kicker = s.clips.length > 2 ? s.clips.length + ' stages' : 'Before & after';
-    const opts = s.clips.map((c, i) => `<div class="vrow"><label><input type="radio" name="${name}" value="assets/audio/${esc(c.src)}" data-duration="${c.duration}" data-label="${esc(c.label)}"${i ? '' : ' checked'}><span><b class="vn">${i + 1}</b>${esc(c.label)}<i class="vd">${fmt(c.duration)}</i></span></label>${c.notes && c.notes.length ? `<div class="vnote">${paras(c.notes)}</div>` : ''}</div>`).join('');
+    const first = Math.max(0, s.clips.findIndex(c => c.default)), lead = s.clips[first];   // the clip that plays first
+    const opts = s.clips.map((c, i) => `<div class="vrow"><label><input type="radio" name="${name}" value="assets/audio/${esc(c.src)}" data-duration="${c.duration}" data-label="${esc(c.label)}"${i === first ? ' checked' : ''}><span><b class="vn">${i + 1}</b>${esc(c.label)}<i class="vd">${fmt(c.duration)}</i></span></label>${c.notes && c.notes.length ? `<div class="vnote">${paras(c.notes)}</div>` : ''}</div>`).join('');
     return `<figure class="player player--list" data-player>
       <div class="player-head"><p class="player-kicker">${kicker}</p><p class="player-title">${esc(s.title)}</p></div>
       <div class="player-controls">
-        <button class="player-play" type="button" aria-label="Play ${esc(s.title)}, ${esc(s.clips[0].label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
+        <button class="player-play" type="button" aria-label="Play ${esc(s.title)}, ${esc(lead.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
         <fieldset class="player-versions"><legend class="vh">Version of ${esc(s.title)}</legend>${opts}</fieldset>
-        <div class="player-progress"><input class="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek within ${esc(s.title)}"><span class="player-time" aria-hidden="true"><span class="t-now">0:00</span> / <span class="t-total">${fmt(s.clips[0].duration)}</span></span></div>
+        <div class="player-progress"><input class="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek within ${esc(s.title)}"><span class="player-time" aria-hidden="true"><span class="t-now">0:00</span> / <span class="t-total">${fmt(lead.duration)}</span></span></div>
       </div></figure>`;
   }
 
@@ -485,10 +503,8 @@ if (grid && modal && SONGS.length) {
     clipsEl.innerHTML = playerMarkup(s);
     const p = $('[data-player]', clipsEl);
     if (p) modalPlayer = initPlayer(p);
-    const clipNotes = s.clips.some(c => c.notes && c.notes.length);
-    const songNotes = s.notes && s.notes.length;
-    notesEl.innerHTML = songNotes ? paras(s.notes) : '<p class="sm-empty">Notes coming soon.</p>';
-    notesEl.closest('.sm-section').hidden = !songNotes && clipNotes;   // nothing song-wide to add
+    // Notes always shows, with a placeholder until the song's notes are written
+    notesEl.innerHTML = s.notes && s.notes.length ? paras(s.notes) : '<p class="sm-empty">Notes coming soon.</p>';
     modal.scrollTop = 0;   // new song: back to the top of the window
     const opening = !modal.open;
     if (opening) {

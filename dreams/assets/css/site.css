@@ -207,7 +207,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 }
 
 /* Chapter grid: number rail | reading column | breathing room */
-.chapter{width:var(--page);margin-inline:auto;padding-block:clamp(64px,9vw,128px);
+.chapter{width:var(--page);margin-inline:auto;padding-block:clamp(56px,6vw,88px);
   display:grid;grid-template-columns:[wide-start] minmax(120px,200px) [text-start] minmax(0,640px) [text-end] minmax(0,1fr) [wide-end];column-gap:clamp(28px,4.5vw,72px)}
 .chapter+.chapter{border-top:1px solid var(--rule)}
 .chapter>*{grid-column:text;min-width:0}
@@ -223,12 +223,12 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .aside{margin:clamp(28px,4vw,40px) 0 clamp(28px,4vw,40px) clamp(0px,3vw,28px);padding:2px 0 2px 22px;border-left:1px solid var(--muted);color:var(--aside);font-size:.9375rem;line-height:1.62}
 .aside p{margin:0 0 .9em}.aside p:last-child{margin:0}
 .aside strong{color:var(--fg);font-weight:500}
-.chapter .pullquote{margin:clamp(40px,6vw,64px) auto;max-width:24ch;text-align:center;font:400 clamp(1.5rem,2.6vw,2rem)/1.3 Gloock,Georgia,serif;color:var(--fg);text-wrap:balance}
+.chapter .pullquote{margin:clamp(32px,4.5vw,48px) auto;max-width:24ch;text-align:center;font:400 clamp(1.5rem,2.6vw,2rem)/1.3 Gloock,Georgia,serif;color:var(--fg);text-wrap:balance}
 .chapter .pullquote::before,.chapter .pullquote::after{content:"";display:block;width:48px;height:1px;margin:0 auto 24px;background:var(--muted)}
 .chapter .pullquote::after{margin:24px auto 0}
 
 /* Figures */
-.fig{margin:clamp(36px,5vw,60px) 0}
+.fig{margin:clamp(32px,4vw,48px) 0}
 .fig img{display:block;width:100%;height:auto}
 .fig figcaption{margin-top:12px;max-width:62ch;color:var(--muted);font-size:.84375rem;line-height:1.5}
 .fig figcaption em{color:var(--fg);font-style:italic}
@@ -424,18 +424,19 @@ html.modal-open{overflow:hidden}
 .sm-panel .player-progress{flex:1 1 220px;order:2}
 .sm-panel .player-versions{order:1}
 .player--list .player-progress{flex:1 1 120px;order:1}
-.player--list .player-versions{order:2;flex:1 1 100%;flex-direction:column;border:0;border-top:1px solid var(--line)}
+.player--list .player-versions{order:2;flex:1 1 100%;flex-direction:column;gap:16px;border:0}
 .player--list .player-versions label+label{border-left:0}
-.player--list .player-versions label{border-bottom:1px solid var(--line)}
-/* A clip row with its own notes: the notes sit under the clip they describe */
-.player--list .vrow{border-bottom:1px solid var(--line)}
-.player--list .vrow label{border-bottom:0}
-.vnote{padding:4px 10px 16px 42px;color:#3d3c38;font-size:.9375rem;line-height:1.6}
-.vnote p{margin:0 0 .8em}.vnote p:last-child{margin:0}
-.player--list .player-versions label>span{width:100%;display:grid;grid-template-columns:22px 1fr auto;gap:10px;min-height:44px;padding:0 10px;white-space:normal}
-.player--list .vn{font-weight:500;font-variant-numeric:tabular-nums;opacity:.6}
+/* Each clip is a raised, bordered tile (the thing you click); its notes sit
+   just beneath it as quieter text, closer to their own clip than to the next */
+.player--list .player-versions label>span{width:100%;display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:12px;min-height:48px;padding:0 14px;background:var(--paper);border:1px solid var(--line);white-space:normal;transition:border-color .16s ease,background-color .16s ease,color .16s ease}
+.player--list .vn{display:grid;place-items:center;width:24px;height:24px;border:1px solid currentColor;border-radius:50%;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.55}
 .player--list .vd{font-style:normal;font-weight:400;font-size:12.5px;opacity:.7;font-variant-numeric:tabular-nums}
-.player--list input:checked+span .vn,.player--list input:checked+span .vd{opacity:.85}
+.player--list .player-versions input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.player--list input:checked+span .vn{background:var(--paper);color:var(--ink);border-color:var(--paper);opacity:1}
+.player--list input:checked+span .vd{opacity:.85}
+@media(hover:hover){.player--list .player-versions input:not(:checked)+span:hover{background:var(--paper);border-color:var(--ink)}.player--list input:not(:checked)+span:hover .vn{opacity:.9}}
+.vnote{padding:6px 14px 0 51px;color:var(--charcoal);font-size:.875rem;line-height:1.55}
+.vnote p{margin:0 0 .6em}.vnote p:last-child{margin:0}
 
 
 @media(max-width:819px){
@@ -453,3 +454,4 @@ html.modal-open{overflow:hidden}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+@media(min-width:820px){.chapter .ch-num{margin:0}}
