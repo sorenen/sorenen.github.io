@@ -147,8 +147,10 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .bar-btn .chev{width:12px;height:12px;transition:transform .2s ease}
 .bar-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
 .bar-current{font-weight:400;opacity:.72;max-width:24ch;overflow:hidden;text-overflow:ellipsis}
-.bar-join{margin-left:6px;padding:0 16px;min-height:38px;background:var(--charcoal);color:#fff}
+.bar-join{margin-left:12px;padding:0 16px;min-height:38px;background:var(--charcoal);color:#fff}
 .bar[data-theme=ink] .bar-join{background:var(--paper);color:var(--ink)}
+/* Join keeps its 38px pill but gets a 44px-tall tap area */
+.bar-join{position:relative}.bar-join::after{content:"";position:absolute;inset:-3px 0}
 @media(hover:hover){.bar-btn:not(.bar-join):hover{text-decoration:underline}.bar-join:hover{background:var(--ink)}.bar[data-theme=ink] .bar-join:hover{background:#fff}}
 .chapters{position:relative}
 .menu{position:absolute;top:calc(100% + 6px);right:0;width:min(400px,calc(100vw - 24px));max-height:calc(100svh - var(--bar-h) - 24px);overflow:auto;overscroll-behavior:contain;
@@ -161,27 +163,47 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .menu a[aria-current=true]{border-left-color:currentColor;font-weight:500}
 @media(hover:hover){.menu a:hover{background:rgb(128 128 120 / .12)}}
 .menu a:focus-visible{outline-offset:-3px}
+/* "More" menu (hamburger): Sessions, Listen, Join on narrow screens */
+.more{position:relative;display:none}
+.menu-more{width:min(280px,calc(100vw - 24px));padding:8px 0}
+.menu-more ul{list-style:none;margin:0;padding:0}
+/* Same grid as the chapter menu: icon in the 34px number column, text after it.
+   Rows are 44px tall (chapter rows are 38px) to keep a full tap target. */
+.menu-more a,.menu-more button{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;width:100%;min-height:44px;padding:9px 20px;border:0;border-left:2px solid transparent;background:none;color:inherit;
+  font:400 15px/1.35 Inter,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.menu-more svg{width:18px;height:18px}
+@media(hover:hover){.menu-more a:hover,.menu-more button:hover{background:rgb(128 128 120 / .12)}}
+.menu-more a:focus-visible,.menu-more button:focus-visible{outline-offset:-3px}
+/* Narrow screens: Sessions, Listen and Join move into the hamburger menu.
+   The breakpoint matches narrowBar in site.js. */
+@media(max-width:860px){
+  .bar-sessions,.bar-listen,.bar-join{display:none}
+  .more{display:block;margin-left:16px}
+  /* Chapters + Menu: a matching pair with a shared, subtle state on both halves */
+  #chapters-btn,.bar-more{border-radius:6px;transition:background-color .15s ease}
+  .bar #chapters-btn:focus-visible,.bar .bar-more:focus-visible{background:rgb(128 128 120 / .16)}
+  .bar #chapters-btn:active,.bar .bar-more:active,
+  .bar #chapters-btn[aria-expanded=true],.bar .bar-more[aria-expanded=true]{background:rgb(128 128 120 / .22)}
+}
+@media(max-width:860px) and (hover:hover){
+  .bar #chapters-btn:hover,.bar .bar-more:hover{text-decoration:none;background:rgb(128 128 120 / .16)}
+}
+/* Mid widths: a shorter current-chapter label keeps room for every item */
+@media(max-width:1000px){.bar-current{max-width:15ch}}
 @media(max-width:760px){
   .bar-current{display:none}.bar-btn{padding:0 9px}.bar-join{padding:0 13px}
   .chapters{position:static}
   .menu{position:fixed;top:calc(var(--bar-h) + 6px);left:12px;right:12px;width:auto}
 }
-/* Phones: keep the wordmark large; make room by dropping icons and tightening buttons */
+/* The More menu stays a small panel under the hamburger */
+@media(max-width:760px){.menu-more{left:auto;width:min(280px,calc(100vw - 24px))}}
+/* Phones: Chapters as before (tighter, no chevron) */
 @media(max-width:560px){
-  .bar-btn.bar-listen svg{display:none}
   .bar-inner{gap:2px}
-  .bar-btn{padding:0 6px}.bar-btn .chev{display:none}
-  /* Sessions: icon only; its label stays for screen readers */
-  .bar-sessions .bar-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .bar-join{margin-left:2px;padding:0 10px}
+  .bar-btn{padding:0 8px;gap:6px}.bar-btn .chev{display:none}
 }
-/* Small phones: Listen goes icon-only too, so Join always fits */
-@media(max-width:400px){
-  .bar-btn.bar-listen svg{display:block}
-  .bar-listen .bar-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
-@media(max-width:360px){.bar-brand{font-size:19px}.bar-inner{width:calc(100% - 20px);gap:2px}.bar-btn{padding:0 6px}.bar-join{padding:0 10px}}
-@media(max-width:340px){.bar-btn{padding:0 4px}}
+@media(max-width:360px){.bar-brand{font-size:19px}.bar-inner{width:calc(100% - 20px);gap:2px}.bar-btn{padding:0 7px}}
+@media(max-width:340px){.bar-btn{padding:0 6px}}
 
 /* ---------- Halves ---------- */
 .half{--fg:var(--ink);--text:#1d1d1c;--muted:var(--quiet);--rule:var(--line);--aside:#46453f;color:var(--text)}
