@@ -187,6 +187,8 @@ menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && 
      Back to start   0:00; keeps playing, or stays paused
      Change version  that version from 0:00; keeps playing, or stays paused
      Clip ends       back to 0:00, showing Play
+   With data-autoplay on the player (the song window's track list), picking a
+   track plays it at once from 0:00; picking the current, paused track resumes it.
    Audio loads only on first play. Only one clip plays on the page at a time. */
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -274,14 +276,18 @@ function initPlayer(root) {
 
   btn.addEventListener('click', () => audio.paused ? play() : pause());
   restart.addEventListener('click', () => seekTo(0));
+  const autoplay = root.hasAttribute('data-autoplay');
   for (const r of radios) {
     r.addEventListener('change', () => {
       if (!r.checked || r === selected) return;
       selected = r;
-      if (loaded) setSource(0, !audio.paused); else { pendingStart = 0; render(); }
+      if (loaded) setSource(0, autoplay || !audio.paused);
+      else { pendingStart = 0; render(); if (autoplay) play(); }
       updateState();
       live.textContent = selected.dataset.label;
     });
+    // Clicking the track that's already selected fires no change: resume it if paused
+    r.addEventListener('click', () => { if (autoplay && r === selected && audio.paused) play(); });
   }
   seek.addEventListener('input', () => {
     dragging = true;
@@ -499,7 +505,7 @@ if (grid && modal && SONGS.length) {
     const kicker = s.kicker || (s.clips.length > 2 ? s.clips.length + ' stages' : 'Before & after');
     const first = Math.max(0, s.clips.findIndex(c => c.default));   // the clip that plays first
     const opts = s.clips.map((c, i) => `<div class="vrow"><label><input type="radio" name="${name}" value="assets/audio/${esc(c.src)}" data-duration="${c.duration}" data-label="${esc(c.label)}"${i === first ? ' checked' : ''}><span><b class="vn">${i + 1}</b>${esc(c.label)}<i class="vd">${fmt(c.duration)}</i></span></label>${c.notes && c.notes.length ? `<div class="vnote">${paras(c.notes)}</div>` : ''}</div>`).join('');
-    return `<figure class="player player--list" data-player>
+    return `<figure class="player player--list" data-player data-autoplay>
       <div class="player-head"><p class="player-kicker">${kicker}</p><p class="player-title">${esc(s.title)}</p></div>
       <div class="player-transport"></div>
       <fieldset class="player-versions"><legend class="vh">Version of ${esc(s.title)}</legend>${opts}</fieldset>
