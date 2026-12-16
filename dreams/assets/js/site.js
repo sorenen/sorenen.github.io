@@ -179,23 +179,37 @@ document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.cl
 menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && !e.relatedTarget.closest('.chapters')) closeMenu(false); });
 
 /* ---------- Clip players ----------
-   Markup: .player[data-player] with a play button, radio inputs (one per
-   version: value = MP3 path, data-label, data-duration) and a range input.
-   Audio loads only on first play. Switching versions keeps the playback
-   position, so listeners can compare the same moment in each version.
-   Only one clip plays anywhere on the page at a time. */
+   Markup: .player[data-player] with a .player-title, radio inputs (one per
+   version: value = MP3 path, data-label, data-duration) and an empty
+   <div class="player-transport"></div>. Every player gets the same transport
+   row, built here: Back to start → Play/Pause → progress bar → elapsed / total.
+     Play            begins or resumes      Pause         keeps the position
+     Back to start   0:00; keeps playing, or stays paused
+     Change version  that version from 0:00; keeps playing, or stays paused
+     Clip ends       back to 0:00, showing Play
+   Audio loads only on first play. Only one clip plays on the page at a time. */
 const fmt = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const players = new Set();
 const stopOthers = except => { for (const p of players) if (p !== except) p.pause(); };
+const transportMarkup = (title, total) =>
+  `<button class="player-restart" type="button" title="Back to start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2.4v12H6zM18 6.2v11.6L9.2 12z"/></svg></button>` +
+  `<button class="player-play" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>` +
+  `<div class="player-progress"><input class="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek within ${esc(title)}">` +
+  `<span class="player-time" aria-hidden="true"><span class="t-now">0:00</span> / <span class="t-total">${fmt(total)}</span></span></div>`;
 
 function initPlayer(root) {
   if (root._player) return root._player;
   const title = $('.player-title', root).textContent.trim();
-  const btn = $('.player-play', root);
-  const seek = $('.player-seek', root);
-  const now = $('.t-now', root);
-  const total = $('.t-total', root);
   const radios = $$('input[type=radio]', root);
+  let selected = radios.find(r => r.checked) || radios[0];
+  const transport = $('.player-transport', root);
+  transport.innerHTML = transportMarkup(title, parseFloat(selected.dataset.duration));
+  const restart = $('.player-restart', transport);
+  const btn = $('.player-play', transport);
+  const seek = $('.player-seek', transport);
+  const now = $('.t-now', transport);
+  const total = $('.t-total', transport);
   const live = document.createElement('span');
   live.className = 'vh';
   live.setAttribute('aria-live', 'polite');
@@ -203,12 +217,13 @@ function initPlayer(root) {
 
   const audio = new Audio();
   audio.preload = 'none';
-  let selected = radios.find(r => r.checked) || radios[0];
   let loaded = false, dragging = false, pendingStart = 0, raf = 0;
 
-  const duration = () => (loaded && isFinite(audio.duration) && audio.duration > 0)
+  // Until the selected file's metadata is in, pendingStart holds its position.
+  const ready = () => loaded && audio.readyState >= 1;
+  const duration = () => (ready() && isFinite(audio.duration) && audio.duration > 0)
     ? audio.duration : parseFloat(selected.dataset.duration) || 0;
-  const position = () => loaded ? audio.currentTime : pendingStart;
+  const position = () => ready() ? audio.currentTime : pendingStart;
 
   function render() {
     const d = duration(), t = position();
@@ -222,20 +237,17 @@ function initPlayer(root) {
     const playing = !audio.paused && !audio.ended;
     root.classList.toggle('is-playing', playing);
     btn.setAttribute('aria-label', (playing ? 'Pause ' : 'Play ') + title + ', ' + selected.dataset.label);
+    restart.setAttribute('aria-label', 'Back to start, ' + title + ', ' + selected.dataset.label);
   }
   function tick() { render(); raf = audio.paused ? 0 : requestAnimationFrame(tick); }
 
   function setSource(startAt, resume) {
     const err = $('.player-error', root);
     if (err) err.remove();
+    pendingStart = startAt;
     audio.src = selected.value;
     loaded = true;
-    if (startAt > 0) {
-      audio.addEventListener('loadedmetadata', () => {
-        audio.currentTime = Math.min(startAt, Math.max(0, audio.duration - 0.25));
-        render();
-      }, { once: true });
-    }
+    render();
     if (resume) play();
   }
   function play() {
@@ -261,11 +273,12 @@ function initPlayer(root) {
   }
 
   btn.addEventListener('click', () => audio.paused ? play() : pause());
+  restart.addEventListener('click', () => seekTo(0));
   for (const r of radios) {
     r.addEventListener('change', () => {
-      if (!r.checked) return;
+      if (!r.checked || r === selected) return;
       selected = r;
-      if (loaded) setSource(audio.currentTime, !audio.paused); else render();
+      if (loaded) setSource(0, !audio.paused); else { pendingStart = 0; render(); }
       updateState();
       live.textContent = selected.dataset.label;
     });
@@ -283,6 +296,11 @@ function initPlayer(root) {
   });
   audio.addEventListener('play', () => { updateState(); if (!raf) tick(); });
   audio.addEventListener('pause', updateState);
+  audio.addEventListener('loadedmetadata', () => {
+    if (pendingStart > 0) audio.currentTime = Math.min(pendingStart, Math.max(0, audio.duration - 0.25));
+    pendingStart = 0;
+    render();
+  });
   audio.addEventListener('ended', () => { audio.currentTime = 0; updateState(); render(); });
   audio.addEventListener('timeupdate', () => { if (!raf) render(); });
   audio.addEventListener('durationchange', render);
@@ -318,7 +336,6 @@ const SONGS = window.SOREN_SONGS || [];
 let closeSongModal = then => then(), afterClose = null;
 const grid = $('#song-grid');
 const modal = $('#song-modal');
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pad = n => String(n).padStart(2, '0');
 const clipCount = s => s.clips.length ? s.clips.length + ' clips' : 'Session only';
 
@@ -479,16 +496,14 @@ if (grid && modal && SONGS.length) {
   function playerMarkup(s) {
     if (!s.clips.length) return '<p class="sm-empty">Clips coming soon.</p>';
     const name = 'sm-v-' + s.slug;
-    const kicker = s.clips.length > 2 ? s.clips.length + ' stages' : 'Before & after';
-    const first = Math.max(0, s.clips.findIndex(c => c.default)), lead = s.clips[first];   // the clip that plays first
+    const kicker = s.kicker || (s.clips.length > 2 ? s.clips.length + ' stages' : 'Before & after');
+    const first = Math.max(0, s.clips.findIndex(c => c.default));   // the clip that plays first
     const opts = s.clips.map((c, i) => `<div class="vrow"><label><input type="radio" name="${name}" value="assets/audio/${esc(c.src)}" data-duration="${c.duration}" data-label="${esc(c.label)}"${i === first ? ' checked' : ''}><span><b class="vn">${i + 1}</b>${esc(c.label)}<i class="vd">${fmt(c.duration)}</i></span></label>${c.notes && c.notes.length ? `<div class="vnote">${paras(c.notes)}</div>` : ''}</div>`).join('');
     return `<figure class="player player--list" data-player>
       <div class="player-head"><p class="player-kicker">${kicker}</p><p class="player-title">${esc(s.title)}</p></div>
-      <div class="player-controls">
-        <button class="player-play" type="button" aria-label="Play ${esc(s.title)}, ${esc(lead.label)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
-        <fieldset class="player-versions"><legend class="vh">Version of ${esc(s.title)}</legend>${opts}</fieldset>
-        <div class="player-progress"><input class="player-seek" type="range" min="0" max="1000" step="1" value="0" aria-label="Seek within ${esc(s.title)}"><span class="player-time" aria-hidden="true"><span class="t-now">0:00</span> / <span class="t-total">${fmt(lead.duration)}</span></span></div>
-      </div></figure>`;
+      <div class="player-transport"></div>
+      <fieldset class="player-versions"><legend class="vh">Version of ${esc(s.title)}</legend>${opts}</fieldset>
+    </figure>`;
   }
 
   function show(i) {

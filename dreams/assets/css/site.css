@@ -108,6 +108,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .cc .btn{margin-top:auto;min-height:40px;padding:6px 16px;border-radius:10px;font-size:13.5px;gap:8px}
 .cc .btn svg{width:16px;height:16px}
 .btn-quiet{background:transparent;color:var(--ink);border-color:#a8a79f}
+.cc-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
+.cc-actions .btn{margin:0}
 @media(hover:hover){.btn-quiet:hover{background:var(--paper);border-color:var(--ink);color:var(--ink)}}
 .connect .tile-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .connect .tile{min-height:40px;padding:6px 12px;border-radius:10px;font-size:13.5px;white-space:nowrap}
@@ -123,7 +125,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   .connect .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Mailing list and The story: text beside the button to save height */
   .cc-story{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:6px}
-  .cc-story .connect-h{grid-column:1/-1}
+  .cc-story .connect-h,.cc-story .cc-actions{grid-column:1/-1}
   .cc-mail p,.cc-story p{font-size:13.5px}
   .cc .btn{margin:0}
 }
@@ -165,12 +167,21 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   .menu{position:fixed;top:calc(var(--bar-h) + 6px);left:12px;right:12px;width:auto}
 }
 /* Phones: keep the wordmark large; make room by dropping icons and tightening buttons */
-@media(max-width:440px){
+@media(max-width:560px){
   .bar-btn.bar-listen svg{display:none}
-  .bar-btn{padding:0 7px}.bar-btn .chev{display:none}
-  .bar-join{margin-left:4px;padding:0 12px}
+  .bar-inner{gap:2px}
+  .bar-btn{padding:0 6px}.bar-btn .chev{display:none}
+  /* Sessions: icon only; its label stays for screen readers */
+  .bar-sessions .bar-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .bar-join{margin-left:2px;padding:0 10px}
+}
+/* Small phones: Listen goes icon-only too, so Join always fits */
+@media(max-width:400px){
+  .bar-btn.bar-listen svg{display:block}
+  .bar-listen .bar-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(max-width:360px){.bar-brand{font-size:19px}.bar-inner{width:calc(100% - 20px);gap:2px}.bar-btn{padding:0 6px}.bar-join{padding:0 10px}}
+@media(max-width:340px){.bar-btn{padding:0 4px}}
 
 /* ---------- Halves ---------- */
 .half{--fg:var(--ink);--text:#1d1d1c;--muted:var(--quiet);--rule:var(--line);--aside:#46453f;color:var(--text)}
@@ -240,20 +251,19 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .fig-pair .pair img{min-width:0}
 .half-ink .fig-photo img{box-shadow:0 30px 60px -30px rgb(0 0 0 / .8)}
 
-/* ---------- Clip player (before/after, and the gallery's multi-version clips) ---------- */
-.player{--track:#8a8982;margin:clamp(36px,5vw,56px) 0;padding:clamp(22px,3.2vw,36px);background:var(--stone);color:var(--ink);
-  display:grid;grid-template-columns:minmax(150px,auto) minmax(0,1fr);align-items:center;column-gap:clamp(24px,4vw,48px);row-gap:18px}
-.player-head{min-width:0}
+/* ---------- Clip players ----------
+   Every player shares one transport row, built by initPlayer() in site.js:
+   Back to start → Play/Pause → progress bar → elapsed / total.
+   Before & after (in the story): title top left, versions top right,
+   transport row below. Song window (.player--list): see "Player inside the
+   modal panel" — transport row on top, the clip list below. */
+.player{--track:#8a8982;margin:clamp(36px,5vw,56px) 0;padding:clamp(20px,2.6vw,28px);background:var(--stone);color:var(--ink);
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"head versions" "transport transport" "cap cap";align-items:center;column-gap:24px;row-gap:18px}
+.player-head{grid-area:head;min-width:0}
 .player-kicker{margin:0 0 6px;font:500 11.5px/1.4 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--quiet)}
-.player-title{margin:0;font:400 clamp(28px,3vw,36px)/1.05 Gloock,Georgia,serif;color:var(--ink)}
-.player-controls{display:flex;align-items:center;gap:16px;min-width:0}
-.player-play{flex:none;display:grid;place-items:center;width:56px;height:56px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--paper);cursor:pointer}
-.player-play svg{width:24px;height:24px;fill:currentColor}
-.player-play .i-pause,.player.is-playing .player-play .i-play{display:none}
-.player.is-playing .player-play .i-pause{display:inline}
-.player-play:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-@media(hover:hover){.player-play:hover{background:#000}}
-.player-versions{flex:none;display:flex;flex-wrap:wrap;margin:0;padding:0;border:1px solid var(--ink);min-width:0}
+.player-title{margin:0;font:400 clamp(26px,2.6vw,32px)/1.05 Gloock,Georgia,serif;color:var(--ink)}
+/* align-self + margin: the selector's bottom sits on the title's baseline (the space below the baseline is ~.16em of the title size) */
+.player-versions{grid-area:versions;justify-self:end;align-self:end;flex:none;display:flex;flex-wrap:wrap;margin:0 0 calc(clamp(26px,2.6vw,32px) * .16);padding:0;border:1px solid var(--ink);min-width:0}
 .player-versions label{position:relative;display:flex;cursor:pointer}
 .player-versions label+label{border-left:1px solid var(--ink)}
 .player-versions input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
@@ -261,8 +271,26 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .player-versions input:checked+span{background:var(--ink);color:var(--paper)}
 .player-versions input:focus-visible+span{outline:2px solid var(--ink);outline-offset:3px;position:relative;z-index:1}
 @media(hover:hover){.player-versions input:not(:checked)+span:hover{background:rgb(20 20 20 / .07)}}
-.player-progress{flex:1 1 160px;display:flex;align-items:center;gap:12px;min-width:0}
-.player-time{flex:none;font:400 13px/1 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--quiet)}
+.player>figcaption{grid-area:cap;margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--quiet);font-size:.875rem;line-height:1.5}
+.player-error{grid-column:1/-1;margin:0;color:#8a1c1c;font-size:.875rem}
+@media(max-width:560px){
+  .player{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "versions" "transport" "cap";row-gap:16px}
+  .player-versions{justify-self:start;margin-bottom:0}
+}
+
+/* The shared transport row: identical in every player */
+.player-transport{grid-area:transport;display:flex;align-items:center;gap:12px;min-width:0}
+.player-restart,.player-play{flex:none;display:grid;place-items:center;padding:0;border-radius:50%;cursor:pointer;transition:background-color .16s ease,color .16s ease}
+.player-restart{width:44px;height:44px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+.player-restart svg{width:18px;height:18px;fill:currentColor}
+.player-play{width:56px;height:56px;border:0;background:var(--ink);color:var(--paper)}
+.player-play svg{width:24px;height:24px;fill:currentColor}
+.player-play .i-pause,.player.is-playing .player-play .i-play{display:none}
+.player.is-playing .player-play .i-pause{display:inline}
+.player-restart:focus-visible,.player-play:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(hover:hover){.player-restart:hover{background:var(--ink);color:var(--paper)}.player-play:hover{background:#000}}
+.player-progress{flex:1;display:flex;align-items:center;gap:16px;min-width:0;margin-left:4px}
+.player-time{flex:none;font:400 14px/1 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;color:var(--quiet);text-align:right;white-space:nowrap}
 .player-seek{--p:0%;flex:1;min-width:0;width:100%;height:32px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;cursor:pointer}
 .player-seek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(var(--ink),var(--ink)) 0 0/var(--p) 100% no-repeat,var(--track)}
 .player-seek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-6px;border:0;border-radius:50%;background:var(--ink)}
@@ -270,22 +298,6 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .player-seek::-moz-range-progress{height:3px;background:var(--ink)}
 .player-seek::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--ink)}
 .player-seek:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.player>figcaption{grid-column:1/-1;margin:4px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--quiet);font-size:.875rem;line-height:1.5}
-.player-error{grid-column:1/-1;margin:0;color:#8a1c1c;font-size:.875rem}
-.chapter .player{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"play head versions" "play progress progress" "cap cap cap";
-  column-gap:clamp(16px,2.4vw,26px);row-gap:6px;padding:clamp(20px,2.6vw,28px)}
-.chapter .player-controls{display:contents}
-.chapter .player-play{grid-area:play;width:64px;height:64px}
-.chapter .player-head{grid-area:head;align-self:end}
-.chapter .player-title{font-size:clamp(26px,2.6vw,32px)}
-.chapter .player-versions{grid-area:versions;align-self:end;justify-self:end}
-.chapter .player-progress{grid-area:progress}
-.chapter .player>figcaption{grid-area:cap;margin-top:12px}
-@media(max-width:560px){
-  .chapter .player{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"head head" "versions versions" "play progress" "cap cap";row-gap:14px}
-  .chapter .player-versions{justify-self:start}
-  .chapter .player-play{width:56px;height:56px}
-}
 
 /* Placeholders for later stages and [TBD] items */
 .stub{display:grid;place-items:center;min-height:132px;margin:clamp(28px,4vw,44px) 0;padding:20px;border:1px dashed var(--muted);color:var(--muted);font:500 .875rem/1.4 Inter,Arial,sans-serif;text-align:center}
@@ -320,7 +332,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 /* ---------- Song gallery (Chapter 8) ---------- */
 .gallery{grid-column:wide-start/wide-end;margin-top:clamp(52px,7vw,88px)}
 .gallery-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding-top:14px;margin-bottom:clamp(20px,2.6vw,28px);border-top:1px solid var(--ink)}
-.gallery-kicker{margin:0;font:500 11.5px/1.4 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
+/* An h4 (a real heading) styled as the small kicker; beats .chapter h4 */
+.gallery-head .gallery-kicker{margin:0 0 1.15em;padding:0;border:0;font:500 11.5px/1.4 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);text-wrap:pretty}
 .gallery-hint{margin:0;color:var(--quiet);font-size:.875rem}
 .song-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(28px,3vw,40px) clamp(14px,2vw,24px)}
 .song-card{display:block;color:inherit;text-decoration:none}
@@ -418,13 +431,9 @@ html.modal-open{overflow:hidden}
 @media(max-width:400px){.zoom-text{padding:0 9px}.zoom-level{min-width:44px}}
 
 /* Player inside the modal panel */
-.sm-panel .player{margin:0;padding:18px;grid-template-columns:minmax(0,1fr);row-gap:14px}
+.sm-panel .player{margin:0;padding:20px;grid-template-columns:minmax(0,1fr);grid-template-areas:"transport" "versions";row-gap:16px}
 .sm-panel .player-head{display:none}
-.sm-panel .player-controls{flex-wrap:wrap;row-gap:14px}
-.sm-panel .player-progress{flex:1 1 220px;order:2}
-.sm-panel .player-versions{order:1}
-.player--list .player-progress{flex:1 1 120px;order:1}
-.player--list .player-versions{order:2;flex:1 1 100%;flex-direction:column;gap:16px;border:0}
+.player--list .player-versions{justify-self:stretch;margin-bottom:0;flex-direction:column;gap:16px;border:0}
 .player--list .player-versions label+label{border-left:0}
 /* Each clip is a raised, bordered tile (the thing you click); its notes sit
    just beneath it as quieter text, closer to their own clip than to the next */
