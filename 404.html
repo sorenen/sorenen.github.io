@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<title>Page not found — SOREN EN</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141414">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- GitHub Pages serves this page for any missing address, so every path here is absolute. -->
+<link rel="preload" href="/dreams/assets/fonts/Gloock-Regular-Latin.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Gloock;src:url(/dreams/assets/fonts/Gloock-Regular-Latin.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(/dreams/assets/fonts/Inter-Variable-Latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{min-height:100vh;min-height:100svh;display:grid;grid-template-rows:1fr auto 1fr;
+  background:linear-gradient(#141414 50%,#faf9f6 50%);color:#141414;font:400 17px/1.6 Inter,Arial,sans-serif;text-align:center}
+.top,.bottom{display:flex;flex-direction:column;align-items:center;padding:24px 22px}
+.top{justify-content:flex-end;color:#faf9f6;padding-bottom:64px}
+.bottom{justify-content:flex-start;padding-top:64px}
+h1{margin:0;font:400 clamp(36px,7vw,72px)/1.05 Gloock,Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
+.kicker{margin:0 0 14px;color:#a6a59e;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+.pendant{display:block;width:72px;height:72px;margin:-36px auto}   /* centred on the seam */
+p{margin:0 0 22px;max-width:30em;color:#1d1d1c}
+a.btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border-radius:10px;background:#55544f;color:#fff;font:500 15px/1.2 Inter,Arial,sans-serif;text-decoration:none}
+a.btn:hover{background:#141414}
+a.btn:focus-visible{outline:2px solid #141414;outline-offset:3px}
+a.btn svg{width:16px;height:16px}
+</style>
+</head>
+<body>
+<div class="top">
+  <p class="kicker">Error 404</p>
+  <h1>Page not found</h1>
+</div>
+<svg class="pendant" viewBox="0 0 72 72" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="50%" stop-color="#FAF9F6"/><stop offset="50%" stop-color="#141414"/></linearGradient></defs><circle cx="36" cy="36" r="36" fill="url(#pg)"/></svg>
+<main class="bottom">
+  <p>This page doesn’t exist, or it has moved.</p>
+  <a class="btn" href="/dreams/">Go to the album<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+</main>
+</body>
+</html>
