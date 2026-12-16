@@ -45,8 +45,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 }
 #pendant-turn,#seam-turn{transform-box:fill-box;transform-origin:center}   /* spin around the pendant's own centre, so it never drifts off the seam */
 
-.skip-link{position:absolute;left:16px;top:12px;z-index:40;transform:translateY(-200%);background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:500}
-.skip-link:focus{transform:none}
+.skip-link{position:absolute;left:16px;top:12px;z-index:40;transform:translateY(-200%);background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:500;opacity:0}
+.skip-link:focus{transform:none;opacity:1}
 
 .inner{width:min(100% - 44px,1040px);margin:auto;padding-block:18px;display:grid;align-items:center;grid-template-columns:minmax(145px,.55fr) minmax(0,2fr);gap:22px}
 .inner>h2{margin:0;display:flex;align-items:center;gap:20px;font-weight:500;font-size:clamp(20px,2vw,26px);line-height:1.18}
