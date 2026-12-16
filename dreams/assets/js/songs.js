@@ -169,7 +169,7 @@ window.SOREN_SONGS = [
   { slug: 'good', title: 'Good', image: 'logic-good', w: 5596, h: 3306,
     clips: [
       { label: '2026 final', src: 'Good-NEW.mp3', duration: 29.45,
-        notes: ['I had fun with this one. Listen for the breakdowns.'] },
+        notes: ['I had fun with this one. The full song builds through a series of breakdowns.'] },
       { label: '1999 clip', src: 'Good-OLD.mp3', duration: 29.45,
         notes: ['Anthemic from the start, but the vocal arrangement was lacklustre.'] }
     ],

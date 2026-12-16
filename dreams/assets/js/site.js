@@ -122,7 +122,7 @@ function setBarShown(show) {
   if (show === barShown) return;
   barShown = show;
   bar.classList.toggle('is-shown', show);
-  if (!show) closeMenu(false);
+  if (!show) { closeMenu(false); closeMore(false); }
 }
 new IntersectionObserver(([e]) => {
   setBarShown(!e.isIntersecting && e.boundingClientRect.bottom <= 0);
@@ -155,6 +155,7 @@ updateBar();
 
 /* Chapter menu */
 function openMenu() {
+  closeMore(false);
   menu.hidden = false;
   menuBtn.setAttribute('aria-expanded', 'true');
   (menuLinks.find(a => a.hasAttribute('aria-current')) || menuLinks[0]).focus();
@@ -177,6 +178,45 @@ menu.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) closeMenu(true); });
 document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.closest('.chapters')) closeMenu(false); });
 menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && !e.relatedTarget.closest('.chapters')) closeMenu(false); });
+
+/* "More" menu: narrow screens only (the hamburger after Chapters), holding
+   Sessions, Listen and Join. Same patterns as the chapter menu; only one of
+   the two is open at a time. The breakpoint matches site.css. */
+const moreBtn = $('#more-btn');
+const moreMenu = $('#more-menu');
+const moreItems = $$('a, button', moreMenu);
+const narrowBar = matchMedia('(max-width: 860px)');
+function openMore() {
+  closeMenu(false);
+  moreMenu.hidden = false;
+  moreBtn.setAttribute('aria-expanded', 'true');
+  moreItems[0].focus();
+}
+function closeMore(returnFocus) {
+  if (moreMenu.hidden) return;
+  moreMenu.hidden = true;
+  moreBtn.setAttribute('aria-expanded', 'false');
+  if (returnFocus) moreBtn.focus();
+}
+moreBtn.addEventListener('click', () => moreMenu.hidden ? openMore() : closeMore(true));
+// Capture phase: runs before Join's own handler, so focus is back on the
+// hamburger before the signup dialog opens (and returns there when it closes)
+moreMenu.addEventListener('click', e => {
+  if (e.target.closest('a')) closeMore(false);
+  else if (e.target.closest('button')) closeMore(true);
+}, true);
+moreMenu.addEventListener('keydown', e => {
+  const i = moreItems.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); moreItems[Math.min(moreItems.length - 1, i + 1)].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); moreItems[Math.max(0, i - 1)].focus(); }
+  if (e.key === 'Home') { e.preventDefault(); moreItems[0].focus(); }
+  if (e.key === 'End') { e.preventDefault(); moreItems[moreItems.length - 1].focus(); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !moreMenu.hidden) closeMore(true); });
+document.addEventListener('pointerdown', e => { if (!moreMenu.hidden && !e.target.closest('.more')) closeMore(false); });
+moreMenu.addEventListener('focusout', e => { if (!moreMenu.hidden && e.relatedTarget && !e.relatedTarget.closest('.more')) closeMore(false); });
+// Widening past the breakpoint hides the hamburger: close its menu with it
+addEventListener('resize', () => { if (!narrowBar.matches) closeMore(false); });
 
 /* ---------- Clip players ----------
    Markup: .player[data-player] with a .player-title, radio inputs (one per
@@ -606,6 +646,7 @@ document.addEventListener('click', e => {
   if (new URL(link.href).pathname !== here) return;   // another page: just follow the link
   e.preventDefault();
   closeMenu(false);
+  closeMore(false);
   closeSongModal(() => {
     history.replaceState(null, '', location.pathname + location.search);
     // Wait a frame: closing via Back restores the old scroll position first
