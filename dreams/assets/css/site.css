@@ -105,9 +105,10 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .reading-link .ic-down,.reading-link .ic-up{width:14px;height:14px;margin-left:2px}
 /* End of the page: End reading closes the last chapter, then Listen again */
 .reading-end{margin:-8px auto 0}
+.reading-link .rl-sub{margin-left:-2px;font:400 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--quiet)}   /* "(back to top)": plain words, so the link says where it goes */
 .listen-end{margin-top:40px;padding-bottom:72px}
 @media(hover:hover){
-  .services a:hover,.listen-more a:hover span,.listen-more button:hover span,.reading-link:hover span{text-decoration:underline}
+  .services a:hover,.listen-more a:hover span,.listen-more button:hover span,.reading-link:hover span,.reading-link:hover .rl-sub{text-decoration:underline}
   .listen-more a:hover,.listen-more button:hover{color:var(--ink)}
 }
 .listen a:focus-visible,.listen button:focus-visible,.reading-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
@@ -473,7 +474,16 @@ html.modal-open{overflow:hidden}
 
 /* Full-width screenshot: height follows the image's own landscape proportions */
 .sm-viewer{--ar:16/9;position:relative;width:100%;aspect-ratio:var(--ar);background:#0c0c0c;flex:none}
-.zoom-stage{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;cursor:zoom-in;scrollbar-color:#55544f transparent}
+/* The image is fluid (full width at its own shape) but never dominates the window:
+   - it stops growing at 560px tall, so on large screens the first song, its caption
+     and the notes stay in view, as on a phone;
+   - on shorter windows it gives up more height (down to 240px), so the zoom bar, the
+     player and the first version with its caption fit on the first screen where they can
+     (120px ≈ the title band; 360px = zoom bar down to the end of the first caption).
+   When the cap applies, the image is fitted and centred on the dark band. */
+.sm-viewer{max-height:min(560px,max(240px,calc(100vh - var(--bar-h) - 120px - 360px)));
+  max-height:min(560px,max(240px,calc(100svh - var(--bar-h) - 120px - 360px)))}
+.zoom-stage{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;cursor:zoom-in;scrollbar-color:#55544f transparent;user-select:none;-webkit-user-select:none}   /* no selection: it would make the browser auto-scroll against a drag */
 .zoom-stage:not(.is-zoomed){overflow:hidden}   /* no stray scrollbars at fit */
 .zoom-stage.is-zoomed{cursor:grab;overscroll-behavior:contain}
 .zoom-stage.is-dragging{cursor:grabbing}
