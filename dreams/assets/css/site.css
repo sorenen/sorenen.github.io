@@ -22,19 +22,95 @@ h1{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 
-/* ---------- Opening: hero + listening shelf (from the homepage) ---------- */
-.opening{--peek:clamp(76px,9svh,100px);min-height:calc(100vh - var(--peek));min-height:calc(100svh - var(--peek));display:grid;grid-template-rows:minmax(260px,1fr) auto}
-/* The first screen ends with the top of The History showing, so it's clear there's more below */
-/* Title artwork (viewBox 1200 × 1100). The artwork paints the dark and light
-   halves itself, out to the edges of the hero, so the split always runs
-   through the pendant's centre whatever the window size or browser.
-   Size: fits the hero's height, but never smaller than 140% of the hero's
-   width (the title itself spans ~56% of the artwork), so the title fills
-   about 80% of a phone screen's width. */
-.hero{--reserve:0px;position:relative;overflow:hidden;container-type:size;background:var(--paper)}
-.hero>svg{position:absolute;left:50%;top:calc(50% - var(--reserve) / 2);transform:translate(-50%,-50%);
-  width:min(140cqw,calc((100cqh - var(--reserve)) * 1.0909));height:auto;aspect-ratio:1200/1100;overflow:visible}
+/* ---------- Opening: cover · Listen · Start reading ----------
+   The cover is one composition measured in the title artwork's own units
+   (the artwork is 1200 units wide; its viewBox 0 288 1200 624 is cropped to
+   the title, from the top of "DREAMS OF" to the foot of "LIGHT"):
+       133  space above the title (dark)
+       624  the title: DREAMS OF DARKNESS · pendant · DREAMS OF LIGHT
+        80  LIGHT to SOREN EN
+     65.35  SOREN EN (same size as "DREAMS OF")
+        80  SOREN EN to the arrow (phones) or the Listen block (desktop)
+    982.35  in all
+   The whole composition scales to fit the screen height above the bottom
+   elements (--B). Where the width limit stops the artwork growing, the spare
+   height is shared by the three spaces in the same 133 : 80 : 80 ratio, so
+   the seam stays at the same place on the screen and SOREN EN stays centred.
+   --w  artwork width;  --u  one unit of the artwork;  --g  one unit of space.
+   The artwork's own dark and light rectangles paint out to the edges of the
+   cover, so the split always runs through the pendant's centre.
+   LIGHT spans 450.9 of the 1200 units: the Listen block is --light wide.
+   Desktop: the opening is one screen tall (at least 760px); the artwork is
+   never narrower than 915px, so the four services always share one row. */
+/* Sizes are set on :root so the Listen block at the end of the page can
+   share the same width as the one in the opening. */
+:root{
+  --H:max(760px,100svh);
+  --B:162px;
+  --wh:calc((var(--H) - var(--B)) * 1200 / 982.4);
+  --wcap:min(140vw,max(97.6vw,915px));
+  --w:min(var(--wcap),max(915px,var(--wh)));
+  --u:calc(var(--w) / 1200);
+  --g:max(var(--u) * .75,var(--u) + (var(--H) - var(--B) - var(--w) * 982.4 / 1200) / 293.4);
+  --light:calc(var(--w) * 450.9 / 1200)}
+.opening{display:flex;flex-direction:column;
+  min-height:max(760px,100vh);min-height:max(760px,100svh);background:var(--paper)}
+@supports not (height:1svh){:root{--H:max(760px,100vh)}}
+@supports not (height:1svh){@media(max-width:600px){:root{--H:max(480px,100vh)}}}
+.hero{position:relative;overflow:hidden;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;padding-top:calc(133 * var(--g));background:var(--paper)}
+.hero>svg{flex:none;display:block;width:var(--w);height:auto;aspect-ratio:1200/624;overflow:visible}
+/* SOREN EN: drawn from the artwork's own Gloock outlines (S O R E from
+   "DREAMS OF", N from "DARKNESS"), with the same letter spacing as
+   "DREAMS OF", so it matches exactly and never depends on the webfont.
+   Size: "DREAMS OF" is set at 84/132 (63.6%) of "LIGHT", and SOREN EN is
+   63.6% of "DREAMS OF" in turn. The zone keeps its full-size height, so the
+   name stays centred where it was, with equal space above and below. */
+.hero-name{flex:1 0 auto;display:grid;place-items:center;margin:0;
+  min-height:calc(160 * var(--g) + 65.35 * var(--u))}
+.hero-name svg{display:block;width:calc(448.56 * 84 / 132 * var(--u));height:calc(65.35 * 84 / 132 * var(--u));overflow:visible}
 .hero-cue{display:none}
+.hero-cue svg{width:18px;height:18px}
+@media(hover:hover){.hero-cue:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}}
+@keyframes cue-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@media(prefers-reduced-motion:no-preference){.hero-cue svg{animation:cue-bob 2.2s ease-in-out infinite}}
+
+/* Listen: LISTEN between two Ink rules, the four services, then Sessions | Mailing list */
+.listen{width:var(--light);margin-inline:auto;container-type:inline-size;color:var(--ink)}
+.listen .ic,.reading-link .ic{flex:none;width:16px;height:16px}
+.listen-h{display:flex;align-items:center;margin:0;font:600 12.5px/1.2 Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.listen-h::before,.listen-h::after{content:"";flex:1;height:1px;background:var(--ink)}
+.listen-h::before{margin-right:18px}
+.listen-h::after{margin-left:calc(18px - .22em)}
+.listen-h .ic{width:15px;height:15px;margin-right:8px}
+.services{--sep:clamp(7px,(100cqw - 299px) / 6,12px);list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font:400 15px/1.5 Inter,Arial,sans-serif}
+.services li{display:flex;align-items:center}
+.services li+li::before{content:"";width:1px;height:13px;margin-inline:var(--sep);background:#bdbbb4}
+.services a{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.services .ic-out{width:9px;height:9px;margin-top:1px}
+.listen-more{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--line)}
+.listen-more::before{content:"";position:absolute;left:50%;top:50%;width:1px;height:18px;margin:-9px 0 0;background:var(--line)}
+.listen-more a,.listen-more button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0;padding:0 6px;border:0;background:none;color:#4a4944;font:400 14.5px/1.3 Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+.listen-more .ic{width:15px;height:15px}
+.lm-short{display:none}
+/* Two rows of two when one row of four won't fit: Apple Music | Spotify, YouTube | iTunes */
+@container (max-width:342px){
+  .services{max-width:262px;margin-inline:auto;row-gap:12px}
+  .services li:nth-child(3)::before{display:none}
+}
+@container (max-width:180px){.services{--sep:7px;font-size:14px}}
+
+.reading-link{display:flex;width:fit-content;align-items:center;gap:9px;margin:22px auto 8px;padding:12px 4px;font:600 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.reading-link span{margin-right:-.14em}
+.reading-link .ic{width:15px;height:15px}
+.reading-link .ic-down,.reading-link .ic-up{width:14px;height:14px;margin-left:2px}
+/* End of the page: End reading closes the last chapter, then Listen again */
+.reading-end{margin:-8px auto 0}
+.listen-end{margin-top:40px;padding-bottom:72px}
+@media(hover:hover){
+  .services a:hover,.listen-more a:hover span,.listen-more button:hover span,.reading-link:hover span{text-decoration:underline}
+  .listen-more a:hover,.listen-more button:hover{color:var(--ink)}
+}
+.listen a:focus-visible,.listen button:focus-visible,.reading-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reveal,.signature{transform-box:fill-box;transform-origin:center}
 @keyframes appear{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -48,45 +124,33 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .skip-link{position:absolute;left:16px;top:12px;z-index:40;transform:translateY(-200%);background:var(--paper);color:var(--ink);padding:10px 14px;font-weight:500;opacity:0}
 .skip-link:focus{transform:none;opacity:1}
 
-.inner{width:min(100% - 44px,1040px);margin:auto;padding-block:18px;display:grid;align-items:center;grid-template-columns:minmax(145px,.55fr) minmax(0,2fr);gap:22px}
-.inner>h2{margin:0;display:flex;align-items:center;gap:20px;font-weight:500;font-size:clamp(20px,2vw,26px);line-height:1.18}
-.section-icon{color:#55544f;width:32px;height:32px;flex:none}
-.reading-section{border-block-start:1px solid var(--line)}
-.reading-section .inner{padding-block:clamp(32px,6vw,76px);align-items:start}
-.reading-section .inner>h2{align-self:start}
-.story-copy{max-width:60ch}
-.story-copy p{margin:0 0 1rem}
 .btn,.dlg button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border:1px solid #55544f;background:#55544f;color:#fff;font:500 .875rem/1.2 Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover,.dlg button:hover{background:var(--ink);border-color:var(--ink)}
 .btn:focus-visible,.dlg button:focus-visible,.dlg input:focus-visible{outline:2px solid #141414;outline-offset:3px}
 
-.social .inner{grid-template-columns:180px minmax(0,1fr);gap:24px}
-.social{border-block-start:1px solid var(--line)}
-.social .inner{padding-block:clamp(32px,5vw,66px)}
-.tile-grid{display:grid;gap:10px;grid-template-columns:repeat(4,minmax(0,1fr))}
-.social .tile-grid{grid-template-columns:repeat(3,minmax(0,166px)) minmax(165px,1fr)}
-.tile{min-height:52px;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid transparent;background:var(--paper);color:inherit;font:500 14px/1.2 Inter,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer;transition:background-color .16s ease,border-color .16s ease}
-.tile .arrow{width:16px;height:16px;flex:none;margin-left:auto}
-.tile.stream{background:#55544f;color:var(--paper)}
-.tile.outline{border-color:#a8a79f}
-.tile.signup{justify-self:end;white-space:nowrap;padding-inline:16px}
-.tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
-.tile:active{border-color:var(--ink)}
-@media(hover:hover){.tile.stream:hover{background:var(--ink)}.tile.outline:hover{background:var(--stone);border-color:var(--ink)}}
-@media(max-width:850px){.social .tile-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.social .signup{grid-column:1/-1}}
-@media(max-width:690px){
-  .inner{grid-template-columns:1fr;gap:10px;padding-block:12px 14px}
-  .reading-section .inner{gap:20px}
-  .social .inner{grid-template-columns:1fr;gap:16px}
-  .social h2 br{display:none}
-  .tile{padding:8px 10px;gap:6px;font-size:clamp(12px,3.25vw,14px)}
-  .tile .arrow{width:13px;height:13px}
-  .social .tile.outline{flex-direction:column;justify-content:center;min-height:80px;text-align:center}
-  .social .tile.outline .arrow{order:-1;margin-left:0;width:20px;height:20px}
+/* Footer: mirrors the top bar. Wordmark on the left, the policy links where Chapters
+   sits (on the reading column), the copyright on the right. */
+.site-foot{background:#000;color:#fff}
+.foot-inner{width:var(--page);min-height:96px;margin:auto;padding-block:18px;display:flex;flex-wrap:wrap;align-items:center;column-gap:4px}
+.foot-inner .bar-brand{margin-right:auto;color:#fff}
+.foot-links{display:flex;margin:0;padding:0;list-style:none}
+.foot-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:#bdbbb4;font:500 14px/1.2 Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap}
+.foot-links a[aria-current=page]{color:#fff}
+.foot-copy{margin:0;color:#bdbbb4;font:400 14px/1.4 Inter,Arial,sans-serif;letter-spacing:.01em}
+.site-foot a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover){.foot-links a:hover{color:#fff;text-decoration:underline;text-underline-offset:.2em}}
+@media(min-width:761px){
+  .foot-inner{display:grid;grid-template-columns:calc(200px + clamp(28px,4.5vw,72px) - 4px) minmax(0,1fr) auto}
+  .foot-inner .bar-brand{justify-self:start}
+  .foot-links{margin-left:-12px}
+  .foot-copy{justify-self:end;text-align:right}
 }
-@media(max-width:350px){.connect .tile .arrow{display:none}}
-
-.copyright{padding:28px max(22px,calc((100% - 1040px)/2));background:#000;color:#fff;font-size:.875rem;letter-spacing:.02em}
+@media(max-width:760px){
+  .foot-inner{row-gap:6px}
+  .foot-links a{padding:0 8px}
+  .foot-links li:last-child a{padding-right:0}
+  .foot-copy{flex-basis:100%;text-align:right;font-size:13px}
+}
 
 .dlg{background:var(--paper);color:var(--ink);border:1px solid var(--line);padding:22px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto}
 .dlg::backdrop{background:rgb(0 0 0 / .5)}
@@ -96,39 +160,6 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .dlg label{font-weight:500}
 .dlg input{width:100%;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 10px;font:inherit}
 
-/* ---------- Opening card: Listen · Mailing list · The story ----------
-   Secondary to the album title: one rounded card on the light-gray band,
-   with rounded panels inside. Desktop: three panels in a row; phones: stacked. */
-.connect{background:var(--paper);color:var(--ink);padding:clamp(4px,1vw,12px) 0 clamp(16px,2.4vw,28px)}
-.connect-card{width:var(--page);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,1fr);gap:10px;
-  }
-.cc{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-width:0;padding:16px 18px 18px;background:#fff;border-radius:14px;box-shadow:0 1px 2px rgb(20 20 20 / .05),0 6px 20px -10px rgb(20 20 20 / .12)}
-.connect-h{margin:0;font:500 13px/1.3 Inter,Arial,sans-serif;color:var(--quiet)}
-.cc p{margin:0;font-size:14px;line-height:1.45;color:#2b2a27}
-.cc .btn{margin-top:auto;min-height:40px;padding:6px 16px;border-radius:10px;font-size:13.5px;gap:8px}
-.cc .btn svg{width:16px;height:16px}
-.btn-quiet{background:transparent;color:var(--ink);border-color:#a8a79f}
-.cc-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
-.cc-actions .btn{margin:0}
-@media(hover:hover){.btn-quiet:hover{background:var(--paper);border-color:var(--ink);color:var(--ink)}}
-.connect .tile-grid{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.connect .tile{min-height:40px;padding:6px 12px;border-radius:10px;font-size:13.5px;white-space:nowrap}
-.connect .tile .arrow{width:13px;height:13px}
-@media(max-width:900px){
-  .connect-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .cc-listen{grid-column:1/-1}
-  .connect .tile-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-@media(max-width:600px){
-  .connect-card{grid-template-columns:minmax(0,1fr);gap:8px}
-  .cc{padding:14px 14px 16px;border-radius:11px}
-  .connect .tile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* Mailing list and The story: text beside the button to save height */
-  .cc-story{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:6px}
-  .cc-story .connect-h,.cc-story .cc-actions{grid-column:1/-1}
-  .cc-mail p,.cc-story p{font-size:13.5px}
-  .cc .btn{margin:0}
-}
 
 /* ---------- Sticky bar ---------- */
 .bar{position:fixed;inset:0 0 auto;z-index:30;height:var(--bar-h);color:var(--ink);background:rgb(250 249 246 / .94);border-bottom:1px solid var(--line);
@@ -158,9 +189,9 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .bar[data-theme=ink] .menu{background:#1c1c1b;color:var(--paper);border-color:#3a3935;box-shadow:0 18px 48px rgb(0 0 0 / .5)}
 .menu-part{margin:12px 20px 4px;font:500 11.5px/1.4 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
 .menu ol{list-style:none;margin:0;padding:0}
-.menu a{display:grid;grid-template-columns:34px 1fr;align-items:baseline;gap:6px;padding:9px 20px;text-decoration:none;font-size:15px;line-height:1.35;border-left:2px solid transparent}
+.menu a{display:grid;grid-template-columns:24px 1fr;align-items:baseline;gap:16px;padding:9px 20px;text-decoration:none;font-size:15px;line-height:1.35;border-left:2px solid transparent}
 /* Menu numbers: Inter, same width digits, a touch quieter than the titles */
-.menu a .n{font:500 15px/1.35 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;opacity:.62}
+.menu a .n{font:500 15px/1.35 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums;text-align:right;opacity:.62}   /* right-aligned, so 1–9 line up with 10–12 */
 .menu a[aria-current=true]{border-left-color:currentColor;font-weight:500}
 @media(hover:hover){.menu a:hover{background:rgb(128 128 120 / .12)}}
 .menu a:focus-visible{outline-offset:-3px}
@@ -177,7 +208,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .menu-more a:focus-visible,.menu-more button:focus-visible{outline-offset:-3px}
 /* Narrow screens: Sessions, Listen and Join move into the hamburger menu.
    The breakpoint matches narrowBar in site.js. */
-@media(max-width:860px){
+@media(max-width:1000px){
   .bar-sessions,.bar-listen,.bar-join{display:none}
   .more{display:block;margin-left:16px}
   /* Chapters + Menu: a matching pair with a shared, subtle state on both halves */
@@ -186,11 +217,25 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   .bar #chapters-btn:active,.bar .bar-more:active,
   .bar #chapters-btn[aria-expanded=true],.bar .bar-more[aria-expanded=true]{background:rgb(128 128 120 / .22)}
 }
-@media(max-width:860px) and (hover:hover){
+@media(max-width:1000px) and (hover:hover){
   .bar #chapters-btn:hover,.bar .bar-more:hover{text-decoration:none;background:rgb(128 128 120 / .16)}
 }
-/* Mid widths: a shorter current-chapter label keeps room for every item */
-@media(max-width:1000px){.bar-current{max-width:15ch}}
+/* Wider than phones: Chapters sits in one fixed place, lined up with the
+   reading column (where every chapter title and paragraph starts: the 200px
+   number rail plus the chapter grid's gap). The wordmark stays at the left,
+   Sessions / Listen / Join (or Menu) at the right. The current-chapter label
+   takes whatever room is free (up to 48 characters) and ends with an ellipsis
+   when it runs out, so changing chapters never moves the button. */
+@media(min-width:761px){
+  .bar-inner{display:grid;grid-template-columns:calc(200px + clamp(28px,4.5vw,72px) - 4px) minmax(0,1fr);grid-auto-flow:column;grid-auto-columns:auto;align-items:center;column-gap:4px}
+  .bar-brand{margin-right:0;justify-self:start}
+  /* -12px: the button's own padding, so the book icon sits on the column line */
+  .chapters{justify-self:start;min-width:0;max-width:calc(100% + 12px);margin-left:-12px;padding-right:32px}
+  #chapters-btn{max-width:100%}
+  #chapters-btn>svg,#chapters-btn>span:not(.bar-current){flex:none}
+  #chapters-btn .bar-current{flex:0 1 auto;min-width:0;max-width:48ch}
+  #chapter-menu{left:0;right:auto}
+}
 @media(max-width:760px){
   .bar-current{display:none}.bar-btn{padding:0 9px}.bar-join{padding:0 13px}
   .chapters{position:static}
@@ -206,6 +251,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 }
 @media(max-width:360px){.bar-brand{font-size:19px}.bar-inner{width:calc(100% - 20px);gap:2px}.bar-btn{padding:0 7px}}
 @media(max-width:340px){.bar-btn{padding:0 6px}}
+@media(max-width:360px){.foot-inner{width:calc(100% - 20px)}.foot-links a{padding:0 6px}}   /* footer follows the bar on the narrowest phones */
 
 /* ---------- Halves ---------- */
 .half{--fg:var(--ink);--text:#1d1d1c;--muted:var(--quiet);--rule:var(--line);--aside:#46453f;color:var(--text)}
@@ -220,26 +266,30 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .half-ink>.chapter:last-child{padding-bottom:clamp(48px,6vw,80px)}
 .half-paper>.part-head{padding-top:clamp(44px,6.5vw,84px)}
 .half-ink>.part-head{padding-top:clamp(36px,4vw,48px)}
-/* Scroll cue: a round down-arrow at the top of The History, gently bobbing */
-/* Desktop/tablet: the arrow sits at the bottom of the light opening, under the panels (phones use .hero-cue) */
-.scroll-cue{display:grid;place-items:center;width:40px;height:40px;margin:clamp(14px,2vw,22px) auto 0;border:1px solid #a8a79f;border-radius:50%;color:var(--ink);text-decoration:none}
-.scroll-cue svg,.hero-cue svg{width:18px;height:18px}
-@media(hover:hover){.scroll-cue:hover,.hero-cue:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}}
-.scroll-cue:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-@keyframes cue-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-@media(prefers-reduced-motion:no-preference){.scroll-cue svg,.hero-cue svg{animation:cue-bob 2.2s ease-in-out infinite}}
-/* Phones: the first screen is the album title and artist, with a cue to scroll.
-   Listen / Mailing list / The story follow straight after. */
+/* Phones: the first screen is only the cover, with the round arrow at the
+   bottom; Listen, Start reading and The History follow a scroll away.
+   Links keep their tight look but get 44px-tall hit areas. */
 @media(max-width:600px){
-  .opening{min-height:0;grid-template-rows:auto auto}
-  .hero{--reserve:76px;height:calc(100vh - 8px);height:calc(100svh - 8px)}
-  .hero-cue{display:grid;place-items:center;position:absolute;left:50%;bottom:22px;width:40px;height:40px;margin-left:-20px;
+  /* the cover is the screen; the bottom elements are the arrow and its margin */
+  :root{--H:max(480px,100svh);--B:calc(62px + env(safe-area-inset-bottom));--wcap:140vw;--w:min(var(--wcap),var(--wh))}
+  .opening{display:block;min-height:0}
+  .hero{min-height:100vh;min-height:100svh}
+  .hero-cue{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;margin-bottom:calc(22px + env(safe-area-inset-bottom));
     border:1px solid #a8a79f;border-radius:50%;color:var(--ink);text-decoration:none}
+  .hero-cue::after{content:"";position:absolute;inset:-3px}
   .hero-cue:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
-  .connect{padding-top:16px}
-  .scroll-cue{display:none}
+  .listen{margin-top:44px}
+  .services a::after{content:"";position:absolute;inset:-11px -4px}
+  .services li:nth-child(-n+2) a::after{inset:-22px -4px 0}
+  .services li:nth-child(n+3) a::after{inset:-12px -4px -10px}
+  .listen-more{margin-top:10px}
+  .listen-more a,.listen-more button{min-height:44px;padding:0;gap:6px;font-size:14px}
+  .lm-long{display:none}
+  .lm-short{display:inline}
+  .reading-link{margin:6px auto 12px}
   .half-ink>.part-head{padding-top:44px}
 }
+@media(max-width:340px){:root{--wcap:150vw}}
 
 /* Chapter grid: number rail | reading column | breathing room */
 .chapter{width:var(--page);margin-inline:auto;padding-block:clamp(56px,6vw,88px);
@@ -333,25 +383,39 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 
 /* Split track list (Chapter 10) */
 .tracklist{margin:clamp(44px,6vw,72px) 0;padding:0;list-style:none;counter-reset:none}
-.tracklist li{display:grid;grid-template-columns:48px 1fr;align-items:baseline}
+/* Numbers are centred on their titles: with line-height 1 (Inter) and 1.1 (Gloock)
+   both fonts' capitals sit in the middle of their line boxes. */
+.tracklist li{display:grid;grid-template-columns:48px 1fr;align-items:center}
 .tracklist .n{font:500 12.5px/1 Inter,Arial,sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
 .tracklist .t{font:400 clamp(24px,3vw,34px)/1.1 Gloock,Georgia,serif}
 .tracklist .dark{color:var(--paper);border-image:conic-gradient(var(--ink) 0 0) fill 0//1px 100vw}  /* 1px vertical outset: no hairline gaps between rows */
 .tracklist .dark .n{color:#a6a59e}
-.tracklist>li.dark{padding-block:3px}
+.tracklist>li.dark{padding-block:5px}
 .tracklist>li.dark:first-child{padding-top:clamp(28px,3.5vw,44px)}
 .tracklist .light{color:var(--ink);border-image:conic-gradient(#fff 0 0) fill 0//1px 100vw}  /* white band, full width */
 .tracklist .light .n{color:var(--quiet)}
-.tracklist>li.light{padding-block:3px}
+.tracklist>li.light{padding-block:5px}
 .tracklist>li.light:last-child{padding-bottom:clamp(28px,3.5vw,44px);   /* mirrors the space above Prelude in the dark band */
   border-image:linear-gradient(#fff calc(100% - 1px),var(--line) 0) fill 0//1px 100vw 0}  /* white band ends in a hairline; painted, so it never widens the page */
 .tracklist .title-track{display:block;padding:0}
-.tracklist .title-track>span{display:grid;grid-template-columns:48px 1fr;align-items:baseline;position:relative}
-.tracklist .title-track .t{font-size:clamp(30px,4vw,46px)}
+.tracklist .title-track>span{display:grid;grid-template-columns:48px 1fr;align-items:center;position:relative}
 .tracklist .title-track .dark{padding:clamp(14px,2vw,22px) 0 clamp(3px,.5vw,6px)}
 .tracklist .title-track .light{padding:clamp(3px,.5vw,6px) 0 clamp(14px,2vw,22px)}
-/* 06 scaled with its larger title, in the same number-to-title ratio as the other tracks (12.5px to 24–34px) */
-.tracklist .title-track .n{font-size:clamp(15.5px,1.5vw,17px)}
+/* 06 straddles the seam between "Dreams of Darkness," and "Dreams of Light":
+   centred on the line where the dark band meets the white one, its top half
+   in the dark band's number colour and its bottom half in the white band's.
+   06 is twice the size of the other numbers, and its middle lines up with theirs:
+   at 12.5px, "00" is 2ch wide plus a .08em gap after each digit, so its ink is
+   centred at 1ch + .04em; in 06's own 25px units that is .5ch + .02em, plus .04em
+   to discount 06's own trailing letter-spacing from the -50% shift.
+   The seam runs through the middle of the 6's round bowl: in Inter 500 the bowl's
+   centre is .2375em above the baseline, and the baseline is .14em above the bottom
+   of a line-height-1 box, so the box moves down .3775em and the colours split
+   .6225em from its top. */
+.tracklist .title-track .dark .n{position:absolute;left:calc(.5ch + .06em);bottom:0;z-index:1;font-size:25px;transform:translate(-50%,.3775em);
+  background:linear-gradient(#a6a59e .6225em,var(--quiet) .6225em);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(forced-colors:active){.tracklist .title-track .dark .n{background:none;color:CanvasText}}
+.tracklist .title-track .t{grid-column:2}   /* 06 is out of the flow, so keep the title in the title column */
 
 /* ---------- Song gallery (Chapter 8) ---------- */
 .gallery{grid-column:wide-start/wide-end;margin-top:clamp(52px,7vw,88px)}
@@ -481,10 +545,31 @@ html.modal-open{overflow:hidden}
 @media(max-width:480px){
   .aside{margin-left:0;padding-left:16px}
   .tracklist li,.tracklist .title-track>span{grid-template-columns:36px 1fr}
-  .tracklist .title-track .dark{padding-bottom:7px}.tracklist .title-track .light{padding-top:5px}
+  .tracklist .title-track .dark{padding-bottom:6px}.tracklist .title-track .light{padding-top:6px}
 }
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
 @media(min-width:820px){.chapter .ch-num{margin:0}}
+
+/* Policy pages (/terms/, /privacy/, /cookies/): the chapter grid, with the bar always shown */
+.legal-body{padding-top:var(--bar-h)}
+.legal-body .bar-back{grid-column:2;justify-self:end}
+.legal-body .bar-back svg{width:16px;height:16px}
+.legal{padding-bottom:clamp(72px,9vw,120px)}
+.legal h1{position:static;clip-path:none;width:auto;height:auto;overflow:visible;margin:0 0 clamp(24px,3vw,36px);color:var(--fg);font:500 clamp(30px,3.6vw,44px)/1.1 Inter,Arial,sans-serif;letter-spacing:-.025em}
+.legal-meta{grid-column:wide-start/text-start;grid-row:1/span 2;align-self:start;margin:0;padding-top:.7em;font:500 11.5px/1.6 Inter,Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.legal-meta time{display:block;letter-spacing:.08em}
+.legal .lede{font-size:1.125rem;line-height:1.55;color:var(--fg)}
+.legal h2{margin:clamp(36px,4.5vw,52px) 0 14px;padding-top:20px;border-top:1px solid var(--rule);color:var(--fg);font:500 1.125rem/1.3 Inter,Arial,sans-serif;letter-spacing:-.01em}
+.legal h3{margin:24px 0 8px;color:var(--fg);font:600 1rem/1.4 Inter,Arial,sans-serif}
+.legal ul{margin:0 0 1.15em;padding-left:1.2em}
+.legal li{margin-bottom:.45em}
+.legal a{color:var(--fg);text-decoration-thickness:1px;text-underline-offset:.18em}
+.legal a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.legal strong{color:var(--fg);font-weight:600}
+@media(max-width:819px){.legal-meta{grid-column:text;grid-row:auto;padding:0;margin-bottom:14px}.legal-meta time{display:inline;margin-left:.5em}}
+
+/* Visible placeholder: replace before launch */
+.todo{background:#ffe08a;color:#141414;padding:0 .25em}

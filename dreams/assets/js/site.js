@@ -185,7 +185,7 @@ menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && 
 const moreBtn = $('#more-btn');
 const moreMenu = $('#more-menu');
 const moreItems = $$('a, button', moreMenu);
-const narrowBar = matchMedia('(max-width: 860px)');
+const narrowBar = matchMedia('(max-width: 1000px)');
 function openMore() {
   closeMenu(false);
   moreMenu.hidden = false;
@@ -636,14 +636,15 @@ if (grid && modal && SONGS.length) {
 schedule();
 
 /* ---------- Wordmark: sorenen.com → home ----------
-   In every bar the wordmark is a real link to /dreams/. On this page it
-   closes the song window and the chapter menu, clears any #link and returns
-   to the top, with focus at the start of the page. */
+   The wordmark links to the site home (../index.html), which follows the link
+   normally. If it ever points at this page instead, it closes the song window
+   and the chapter menu, clears any #link and returns to the top, with focus at
+   the start of the page. */
 document.addEventListener('click', e => {
   const link = e.target.closest('a.bar-brand');
   if (!link || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
   const here = location.pathname.replace(/index\.html$/, '');
-  if (new URL(link.href).pathname !== here) return;   // another page: just follow the link
+  if (new URL(link.href).pathname.replace(/index\.html$/, '') !== here) return;   // another page: just follow the link
   e.preventDefault();
   closeMenu(false);
   closeMore(false);
