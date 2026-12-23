@@ -4,7 +4,7 @@
    NOTES — two places, both optional. Each note is one paragraph
    (a string); <em>…</em> is allowed for titles.
      • A clip's notes  → shown directly under that clip in the song window,
-       e.g. what changed in the "2nd production" of Dance With Me.
+       e.g. what changed in the "2nd production" of Dance with Me.
      • The song's notes (the notes list at the end of each song)
        → shown under "Notes", for anything about the song as a whole.
    The Notes section always shows; until a song has notes it says
@@ -180,7 +180,7 @@ window.SOREN_SONGS = [
       '“Good,” to me, on the new album, is as good as I knew it could be.'
     ] },
 
-  { slug: 'dance-with-me', title: 'Dance With Me', image: 'logic-dance-with-me', w: 5778, h: 3316,
+  { slug: 'dance-with-me', title: 'Dance with Me', image: 'logic-dance-with-me', w: 5778, h: 3316,
     clips: [
       { label: '2026 final', src: 'Dance-With-Me-NEW.mp3', duration: 46.39,
         notes: ['The end of the night: an empty club, 2 performers on stage, and you, alone in the audience.'] },
