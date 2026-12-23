@@ -393,18 +393,18 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .tracklist .dark .n{color:#a6a59e}
 .tracklist>li.dark{padding-block:5px}
 .tracklist>li.dark:first-child{padding-top:clamp(28px,3.5vw,44px)}
-.tracklist .light{color:var(--ink);border-image:conic-gradient(#fff 0 0) fill 0//1px 100vw}  /* white band, full width */
+.tracklist .light{color:var(--ink);border-image:conic-gradient(var(--paper) 0 0) fill 0//1px 100vw}  /* paper band, full width */
 .tracklist .light .n{color:var(--quiet)}
 .tracklist>li.light{padding-block:5px}
 .tracklist>li.light:last-child{padding-bottom:clamp(28px,3.5vw,44px);   /* mirrors the space above Prelude in the dark band */
-  border-image:linear-gradient(#fff calc(100% - 1px),var(--line) 0) fill 0//1px 100vw 0}  /* white band ends in a hairline; painted, so it never widens the page */
+  border-image:linear-gradient(var(--paper) calc(100% - 1px),var(--line) 0) fill 0//1px 100vw 0}  /* paper band ends in a hairline; painted, so it never widens the page */
 .tracklist .title-track{display:block;padding:0}
 .tracklist .title-track>span{display:grid;grid-template-columns:48px 1fr;align-items:center;position:relative}
 .tracklist .title-track .dark{padding:clamp(14px,2vw,22px) 0 clamp(3px,.5vw,6px)}
 .tracklist .title-track .light{padding:clamp(3px,.5vw,6px) 0 clamp(14px,2vw,22px)}
 /* 06 straddles the seam between "Dreams of Darkness," and "Dreams of Light":
-   centred on the line where the dark band meets the white one, its top half
-   in the dark band's number colour and its bottom half in the white band's.
+   centred on the line where the dark band meets the light one, its top half
+   in the dark band's number colour and its bottom half in the light band's.
    06 is twice the size of the other numbers, and its middle lines up with theirs:
    at 12.5px, "00" is 2ch wide plus a .08em gap after each digit, so its ink is
    centred at 1ch + .04em; in 06's own 25px units that is .5ch + .02em, plus .04em
