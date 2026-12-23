@@ -6,7 +6,7 @@
 
 :root{
   --ink:#141414;--paper:#faf9f6;--charcoal:#55544f;--stone:#eeede8;--line:#ccc9c2;
-  --quiet:#575650;
+  --quiet:#575650;--divider:#bdbbb4;
   --bar-h:56px;
   --ease:cubic-bezier(.22,.65,.25,1);
   --page:min(100% - 44px,1120px);
@@ -39,20 +39,21 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
    --w  artwork width;  --u  one unit of the artwork;  --g  one unit of space.
    The artwork's own dark and light rectangles paint out to the edges of the
    cover, so the split always runs through the pendant's centre.
-   LIGHT spans 450.9 of the 1200 units: the Listen block is --light wide.
+   LIGHT spans 450.9 of the 1200 units: the Listen block is --light wide
+   (at least 420px above phone sizes, so Sessions and Follow fit side by side).
    Desktop: the opening is one screen tall (at least 760px); the artwork is
    never narrower than 915px, so the four services always share one row. */
 /* Sizes are set on :root so the Listen block at the end of the page can
    share the same width as the one in the opening. */
 :root{
   --H:max(760px,100svh);
-  --B:162px;
+  --B:251px;
   --wh:calc((var(--H) - var(--B)) * 1200 / 982.4);
   --wcap:min(140vw,max(97.6vw,915px));
   --w:min(var(--wcap),max(915px,var(--wh)));
   --u:calc(var(--w) / 1200);
   --g:max(var(--u) * .75,var(--u) + (var(--H) - var(--B) - var(--w) * 982.4 / 1200) / 293.4);
-  --light:calc(var(--w) * 450.9 / 1200)}
+  --light:max(420px,var(--w) * 450.9 / 1200)}
 .opening{display:flex;flex-direction:column;
   min-height:max(760px,100vh);min-height:max(760px,100svh);background:var(--paper)}
 @supports not (height:1svh){:root{--H:max(760px,100vh)}}
@@ -74,26 +75,38 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 @keyframes cue-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
 @media(prefers-reduced-motion:no-preference){.hero-cue svg{animation:cue-bob 2.2s ease-in-out infinite}}
 
-/* Listen: LISTEN between two Ink rules, the four services, then Sessions | Mailing list */
-.listen{width:var(--light);margin-inline:auto;container-type:inline-size;color:var(--ink)}
+/* Listen: a grey line, LISTEN and the four services, a second line, then SESSIONS and FOLLOW side by side.
+   The same block sits at the end of the page. */
+.listen{width:var(--light);margin-inline:auto;container-type:inline-size;padding-top:28px;border-top:1px solid var(--divider);color:var(--ink)}
 .listen .ic,.reading-link .ic{flex:none;width:16px;height:16px}
-.listen-h{display:flex;align-items:center;margin:0;font:600 12.5px/1.2 Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
-.listen-h::before,.listen-h::after{content:"";flex:1;height:1px;background:var(--ink)}
-.listen-h::before{margin-right:18px}
-.listen-h::after{margin-left:calc(18px - .22em)}
+.listen-h{display:flex;align-items:center;justify-content:center;margin:0;font:600 12.5px/1.2 Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.listen-h span{margin-right:-.22em}   /* discount the last letter's spacing, so the title is truly centred */
 .listen-h .ic{width:15px;height:15px;margin-right:8px}
-.services{--sep:clamp(7px,(100cqw - 299px) / 6,12px);list-style:none;margin:4px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font:400 15px/1.5 Inter,Arial,sans-serif}
+.services{--sep:clamp(7px,(100cqw - 251px) / 6,12px);list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;font:400 15px/1.5 Inter,Arial,sans-serif}
 .services li{display:flex;align-items:center}
-.services li+li::before{content:"";width:1px;height:13px;margin-inline:var(--sep);background:#bdbbb4}
-.services a{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--ink);text-decoration:none;white-space:nowrap}
-.services .ic-out{width:9px;height:9px;margin-top:1px}
-.listen-more{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:10px;border-top:1px solid var(--line)}
-.listen-more::before{content:"";position:absolute;left:50%;top:50%;width:1px;height:18px;margin:-9px 0 0;background:var(--line)}
-.listen-more a,.listen-more button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:40px;margin:0;padding:0 6px;border:0;background:none;color:#4a4944;font:400 14.5px/1.3 Inter,Arial,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
-.listen-more .ic{width:15px;height:15px}
-.lm-short{display:none}
+.services li+li::before{content:"";width:1px;height:13px;margin-inline:var(--sep);background:var(--divider)}
+.services a{position:relative;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
+.services a::after{content:"";position:absolute;inset:-11px -4px}   /* 44px-tall tap area */
+/* Sessions | Follow: two columns under Listen, sharing its outer edges */
+.listen-pair{display:grid;grid-template-columns:1fr 1.25fr;margin-top:28px;padding-top:28px;border-top:1px solid var(--divider)}
+.listen-col:first-child{padding-right:14px}
+.listen-col+.listen-col{padding-left:14px;border-left:1px solid var(--divider)}
+.col-links{--sep:clamp(5px,(55cqw - 196px) / 4,12px);list-style:none;margin:10px 0 0;padding:0;display:flex;justify-content:center;font:400 15px/1.5 Inter,Arial,sans-serif}
+.col-links li{display:flex;align-items:center}
+.col-links li+li::before{content:"";width:1px;height:13px;margin-inline:var(--sep);background:var(--divider)}
+.col-links a{position:relative;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
+.col-links a::after{content:"";position:absolute;inset:-11px -4px}   /* 44px-tall tap area */
+/* Too narrow for two columns: stack Listen, Sessions, Follow, with a line between each */
+@container (max-width:399px){
+  .listen-pair{grid-template-columns:minmax(0,1fr)}
+  .listen-col:first-child{padding-right:0}
+  .listen-col+.listen-col{margin-top:28px;padding:28px 0 0;border-left:0;border-top:1px solid var(--divider)}
+  .col-links{--sep:clamp(5px,(100cqw - 181px) / 4,12px)}
+}
+/* Narrow phones: YouTube | TikTok | Instagram stay on one line inside the block */
+@container (max-width:204px){ul.col-links{--sep:clamp(5px,(100cqw - 169px) / 4,8px);font-size:14px}}
 /* Two rows of two when one row of four won't fit: Apple Music | Spotify, YouTube | iTunes */
-@container (max-width:342px){
+@container (max-width:293px){
   .services{max-width:262px;margin-inline:auto;row-gap:12px}
   .services li:nth-child(3)::before{display:none}
 }
@@ -108,10 +121,9 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .reading-link .rl-sub{margin-left:-2px;font:400 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.02em;text-transform:none;color:var(--quiet)}   /* "(back to top)": plain words, so the link says where it goes */
 .listen-end{margin-top:40px;padding-bottom:72px}
 @media(hover:hover){
-  .services a:hover,.listen-more a:hover span,.listen-more button:hover span,.reading-link:hover span,.reading-link:hover .rl-sub{text-decoration:underline}
-  .listen-more a:hover,.listen-more button:hover{color:var(--ink)}
+  .services a:hover,.col-links a:hover,.reading-link:hover span,.reading-link:hover .rl-sub{text-decoration:underline}
 }
-.listen a:focus-visible,.listen button:focus-visible,.reading-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.listen a:focus-visible,.reading-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .reveal,.signature{transform-box:fill-box;transform-origin:center}
 @keyframes appear{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:scale(1)}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -127,7 +139,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 
 .btn,.dlg button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 15px;border:1px solid #55544f;background:#55544f;color:#fff;font:500 .875rem/1.2 Inter,Arial,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover,.dlg button:hover{background:var(--ink);border-color:var(--ink)}
-.btn:focus-visible,.dlg button:focus-visible,.dlg input:focus-visible{outline:2px solid #141414;outline-offset:3px}
+.btn:focus-visible,.dlg button:focus-visible{outline:2px solid #141414;outline-offset:3px}
 
 /* Footer: mirrors the top bar. Wordmark on the left, the policy links where Chapters
    sits (on the reading column), the copyright on the right. */
@@ -158,8 +170,6 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .dlg h2{margin:0 0 8px;font-weight:500;font-size:1.25rem}
 .dlg form{display:grid;gap:12px;margin-block:12px}
 .dlg form[method=dialog]{justify-content:start}
-.dlg label{font-weight:500}
-.dlg input{width:100%;min-height:44px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 10px;font:inherit}
 
 
 /* ---------- Sticky bar ---------- */
@@ -172,18 +182,14 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .bar-inner{width:var(--page);height:100%;margin:auto;display:flex;align-items:center;gap:4px}
 /* Wordmark: lowercase sorenen.com in Gloock at natural spacing; .com quieter */
 .bar-brand{display:flex;align-items:center;min-height:44px;margin-right:auto;text-decoration:none;font:400 clamp(21px,1.9vw,24px)/1 Gloock,Georgia,serif;letter-spacing:0;white-space:nowrap}
-.bar-brand .brand-tld{opacity:.58}
-.bar-brand[href]:hover .brand-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.bar-brand .brand-tld{color:color-mix(in srgb,currentColor 58%,transparent)}  /* a colour, not opacity, so the hover underline stays one even line */
+.bar-brand[href]:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
 .bar-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border:0;background:none;color:inherit;font:500 14px/1.2 Inter,Arial,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
 .bar-btn svg{width:18px;height:18px;flex:none}
 .bar-btn .chev{width:12px;height:12px;transition:transform .2s ease}
 .bar-btn[aria-expanded=true] .chev{transform:rotate(180deg)}
 .bar-current{font-weight:400;opacity:.72;max-width:24ch;overflow:hidden;text-overflow:ellipsis}
-.bar-join{margin-left:12px;padding:0 16px;min-height:38px;background:var(--charcoal);color:#fff}
-.bar[data-theme=ink] .bar-join{background:var(--paper);color:var(--ink)}
-/* Join keeps its 38px pill but gets a 44px-tall tap area */
-.bar-join{position:relative}.bar-join::after{content:"";position:absolute;inset:-3px 0}
-@media(hover:hover){.bar-btn:not(.bar-join):hover{text-decoration:underline}.bar-join:hover{background:var(--ink)}.bar[data-theme=ink] .bar-join:hover{background:#fff}}
+@media(hover:hover){.bar-btn:hover{text-decoration:underline}}
 .chapters{position:relative}
 .menu{position:absolute;top:calc(100% + 6px);right:0;width:min(400px,calc(100vw - 24px));max-height:calc(100svh - var(--bar-h) - 24px);overflow:auto;overscroll-behavior:contain;
   padding:10px 0 14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 18px 48px rgb(0 0 0 / .18)}
@@ -196,21 +202,21 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .menu a[aria-current=true]{border-left-color:currentColor;font-weight:500}
 @media(hover:hover){.menu a:hover{background:rgb(128 128 120 / .12)}}
 .menu a:focus-visible{outline-offset:-3px}
-/* "More" menu (hamburger): Sessions, Listen, Join on narrow screens */
+/* "More" menu (hamburger): Sessions, Listen, Follow on narrow screens */
 .more{position:relative;display:none}
 .menu-more{width:min(280px,calc(100vw - 24px));padding:8px 0}
 .menu-more ul{list-style:none;margin:0;padding:0}
 /* Same grid as the chapter menu: icon in the 34px number column, text after it.
    Rows are 44px tall (chapter rows are 38px) to keep a full tap target. */
-.menu-more a,.menu-more button{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;width:100%;min-height:44px;padding:9px 20px;border:0;border-left:2px solid transparent;background:none;color:inherit;
+.menu-more a{display:grid;grid-template-columns:34px 1fr;align-items:center;gap:6px;width:100%;min-height:44px;padding:9px 20px;border:0;border-left:2px solid transparent;background:none;color:inherit;
   font:400 15px/1.35 Inter,Arial,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
 .menu-more svg{width:18px;height:18px}
-@media(hover:hover){.menu-more a:hover,.menu-more button:hover{background:rgb(128 128 120 / .12)}}
-.menu-more a:focus-visible,.menu-more button:focus-visible{outline-offset:-3px}
-/* Narrow screens: Sessions, Listen and Join move into the hamburger menu.
+@media(hover:hover){.menu-more a:hover{background:rgb(128 128 120 / .12)}}
+.menu-more a:focus-visible{outline-offset:-3px}
+/* Narrow screens: Sessions, Listen and Follow move into the hamburger menu.
    The breakpoint matches narrowBar in site.js. */
 @media(max-width:1000px){
-  .bar-sessions,.bar-listen,.bar-join{display:none}
+  .bar-sessions,.bar-listen,.bar-follow{display:none}
   .more{display:block;margin-left:16px}
   /* Chapters + Menu: a matching pair with a shared, subtle state on both halves */
   #chapters-btn,.bar-more{border-radius:6px;transition:background-color .15s ease}
@@ -224,7 +230,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 /* Wider than phones: Chapters sits in one fixed place, lined up with the
    reading column (where every chapter title and paragraph starts: the 200px
    number rail plus the chapter grid's gap). The wordmark stays at the left,
-   Sessions / Listen / Join (or Menu) at the right. The current-chapter label
+   Sessions / Listen / Follow (or Menu) at the right. The current-chapter label
    takes whatever room is free (up to 48 characters) and ends with an ellipsis
    when it runs out, so changing chapters never moves the button. */
 @media(min-width:761px){
@@ -238,7 +244,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   #chapter-menu{left:0;right:auto}
 }
 @media(max-width:760px){
-  .bar-current{display:none}.bar-btn{padding:0 9px}.bar-join{padding:0 13px}
+  .bar-current{display:none}.bar-btn{padding:0 9px}
   .chapters{position:static}
   /* Flush to the bar: the bar's bottom line is the menu's top edge */
   .menu{position:fixed;top:var(--bar-h);left:12px;right:12px;width:auto;border-top:0}
@@ -272,7 +278,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
    Links keep their tight look but get 44px-tall hit areas. */
 @media(max-width:600px){
   /* the cover is the screen; the bottom elements are the arrow and its margin */
-  :root{--H:max(480px,100svh);--B:calc(62px + env(safe-area-inset-bottom));--wcap:140vw;--w:min(var(--wcap),var(--wh))}
+  :root{--H:max(480px,100svh);--B:calc(62px + env(safe-area-inset-bottom));--wcap:140vw;--w:min(var(--wcap),var(--wh));--light:calc(var(--w) * 450.9 / 1200)}
   .opening{display:block;min-height:0}
   .hero{min-height:100vh;min-height:100svh}
   .hero-cue{position:relative;display:grid;place-items:center;flex:none;width:40px;height:40px;margin-bottom:calc(22px + env(safe-area-inset-bottom));
@@ -280,13 +286,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   .hero-cue::after{content:"";position:absolute;inset:-3px}
   .hero-cue:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
   .listen{margin-top:44px}
-  .services a::after{content:"";position:absolute;inset:-11px -4px}
   .services li:nth-child(-n+2) a::after{inset:-22px -4px 0}
   .services li:nth-child(n+3) a::after{inset:-12px -4px -10px}
-  .listen-more{margin-top:10px}
-  .listen-more a,.listen-more button{min-height:44px;padding:0;gap:6px;font-size:14px}
-  .lm-long{display:none}
-  .lm-short{display:inline}
   .reading-link{margin:6px auto 12px}
   .half-ink>.part-head{padding-top:44px}
 }
