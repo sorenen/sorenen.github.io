@@ -581,5 +581,3 @@ html.modal-open{overflow:hidden}
 .legal strong{color:var(--fg);font-weight:600}
 @media(max-width:819px){.legal-meta{grid-column:text;grid-row:auto;padding:0;margin-bottom:14px}.legal-meta time{display:inline;margin-left:.5em}}
 
-/* Visible placeholder: replace before launch */
-.todo{background:#ffe08a;color:#141414;padding:0 .25em}
