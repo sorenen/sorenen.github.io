@@ -47,7 +47,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
    share the same width as the one in the opening. */
 :root{
   --H:max(760px,100svh);
-  --B:251px;
+  --B:249px;
   --wh:calc((var(--H) - var(--B)) * 1200 / 982.4);
   --wcap:min(140vw,max(97.6vw,915px));
   --w:min(var(--wcap),max(915px,var(--wh)));
@@ -77,7 +77,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 
 /* Listen: a grey line, LISTEN and the four services, a second line, then SESSIONS and FOLLOW side by side.
    The same block sits at the end of the page. */
-.listen{width:var(--light);margin-inline:auto;container-type:inline-size;padding-top:28px;border-top:1px solid var(--divider);color:var(--ink)}
+.listen{width:var(--light);margin-inline:auto;container-type:inline-size;padding-top:20px;border-top:1px solid var(--divider);color:var(--ink)}
 .listen .ic,.reading-link .ic{flex:none;width:16px;height:16px}
 .listen-h{display:flex;align-items:center;justify-content:center;margin:0;font:600 12.5px/1.2 Inter,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase}
 .listen-h span{margin-right:-.22em}   /* discount the last letter's spacing, so the title is truly centred */
@@ -88,9 +88,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 .services a{position:relative;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;white-space:nowrap}
 .services a::after{content:"";position:absolute;inset:-11px -4px}   /* 44px-tall tap area */
 /* Sessions | Follow: two columns under Listen, sharing its outer edges */
-.listen-pair{display:grid;grid-template-columns:1fr 1.25fr;margin-top:28px;padding-top:28px;border-top:1px solid var(--divider)}
-.listen-col:first-child{padding-right:14px}
-.listen-col+.listen-col{padding-left:14px;border-left:1px solid var(--divider)}
+.listen-pair{display:grid;grid-template-columns:auto auto;margin-top:20px;padding-top:20px;border-top:1px solid var(--divider)}
+.listen-col+.listen-col{border-left:1px solid var(--divider)}
 .col-links{--sep:clamp(5px,(55cqw - 196px) / 4,12px);list-style:none;margin:10px 0 0;padding:0;display:flex;justify-content:center;font:400 15px/1.5 Inter,Arial,sans-serif}
 .col-links li{display:flex;align-items:center}
 .col-links li+li::before{content:"";width:1px;height:13px;margin-inline:var(--sep);background:var(--divider)}
@@ -99,8 +98,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 /* Too narrow for two columns: stack Listen, Sessions, Follow, with a line between each */
 @container (max-width:399px){
   .listen-pair{grid-template-columns:minmax(0,1fr)}
-  .listen-col:first-child{padding-right:0}
-  .listen-col+.listen-col{margin-top:28px;padding:28px 0 0;border-left:0;border-top:1px solid var(--divider)}
+  .listen-col+.listen-col{margin-top:20px;padding:20px 0 0;border-left:0;border-top:1px solid var(--divider)}
   .col-links{--sep:clamp(5px,(100cqw - 181px) / 4,12px)}
 }
 /* Narrow phones: YouTube | TikTok | Instagram stay on one line inside the block */
@@ -112,7 +110,7 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
 }
 @container (max-width:180px){.services{--sep:7px;font-size:14px}}
 
-.reading-link{display:flex;width:fit-content;align-items:center;gap:9px;margin:22px auto 8px;padding:12px 4px;font:600 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.reading-link{display:flex;width:fit-content;align-items:center;gap:9px;margin:44px auto 8px;padding:12px 4px;font:600 13px/1.2 Inter,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
 .reading-link span{margin-right:-.14em}
 .reading-link .ic{width:15px;height:15px}
 .reading-link .ic-down,.reading-link .ic-up{width:14px;height:14px;margin-left:2px}
@@ -288,7 +286,8 @@ a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}
   .listen{margin-top:44px}
   .services li:nth-child(-n+2) a::after{inset:-22px -4px 0}
   .services li:nth-child(n+3) a::after{inset:-12px -4px -10px}
-  .reading-link{margin:6px auto 12px}
+  .reading-link{margin:32px auto 12px}
+  .reading-end{margin-top:6px}
   .half-ink>.part-head{padding-top:44px}
 }
 @media(max-width:340px){:root{--wcap:150vw}}
