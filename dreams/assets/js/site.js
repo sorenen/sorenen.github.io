@@ -28,24 +28,6 @@ for (const link of $$('[data-link]')) {
   });
 }
 
-/* ---------- Mailing list ---------- */
-const signupDialog = $('#signup');
-const signupForm = $('#signupForm');
-for (const button of $$('[data-signup]')) {
-  button.addEventListener('click', () => {
-    const url = (LINKS.mailingList || '').trim();
-    if (url) { window.open(url, '_blank', 'noopener'); return; }
-    signupForm.reset();
-    $('#signupStatus').textContent = '';
-    signupDialog.showModal();
-  });
-}
-signupForm.addEventListener('submit', event => {
-  event.preventDefault();
-  signupForm.reset();
-  $('#signupStatus').textContent = 'Preview complete. No email address was saved.';
-});
-
 /* ---------- Pendants: hero and seam ----------
    Idle rotation 16°/s; scrolling takes over from the current angle and adds
    up to 180°; idle resumes 180 ms after scrolling stops. Settled when
@@ -180,11 +162,11 @@ document.addEventListener('pointerdown', e => { if (!menu.hidden && !e.target.cl
 menu.addEventListener('focusout', e => { if (!menu.hidden && e.relatedTarget && !e.relatedTarget.closest('.chapters')) closeMenu(false); });
 
 /* "More" menu: narrow screens only (the hamburger after Chapters), holding
-   Sessions, Listen and Join. Same patterns as the chapter menu; only one of
+   Sessions, Listen and Follow. Same patterns as the chapter menu; only one of
    the two is open at a time. The breakpoint matches site.css. */
 const moreBtn = $('#more-btn');
 const moreMenu = $('#more-menu');
-const moreItems = $$('a, button', moreMenu);
+const moreItems = $$('a', moreMenu);
 const narrowBar = matchMedia('(max-width: 1000px)');
 function openMore() {
   closeMenu(false);
@@ -199,12 +181,7 @@ function closeMore(returnFocus) {
   if (returnFocus) moreBtn.focus();
 }
 moreBtn.addEventListener('click', () => moreMenu.hidden ? openMore() : closeMore(true));
-// Capture phase: runs before Join's own handler, so focus is back on the
-// hamburger before the signup dialog opens (and returns there when it closes)
-moreMenu.addEventListener('click', e => {
-  if (e.target.closest('a')) closeMore(false);
-  else if (e.target.closest('button')) closeMore(true);
-}, true);
+moreMenu.addEventListener('click', e => { if (e.target.closest('a')) closeMore(false); });
 moreMenu.addEventListener('keydown', e => {
   const i = moreItems.indexOf(document.activeElement);
   if (e.key === 'ArrowDown') { e.preventDefault(); moreItems[Math.min(moreItems.length - 1, i + 1)].focus(); }
@@ -476,21 +453,40 @@ if (grid && modal && SONGS.length) {
       const r = stage.getBoundingClientRect();
       zoomTo(z > 1.01 ? 1 : Math.min(3, maxZ()), e.clientX - r.left, e.clientY - r.top);
     });
-    // Mouse drag to pan
+    // Mouse drag to pan.
+    // The press is cancelled so the browser never starts a text selection: otherwise, once
+    // the pointer leaves the frame, the browser auto-scrolls to extend that selection and
+    // fights the drag every frame, which makes the image shake. Scroll updates are applied
+    // once per frame, and the pointer stays captured, so dragging outside the frame (or
+    // releasing there) behaves exactly like dragging inside it.
+    let panRaf = 0;
     stage.addEventListener('pointerdown', e => {
       if (e.pointerType !== 'mouse' || e.button !== 0 || z <= 1.01) return;
-      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, moved: false };
+      e.preventDefault();
+      stage.focus({ preventScroll: true });
+      drag = { x: e.clientX, y: e.clientY, l: stage.scrollLeft, t: stage.scrollTop, nl: stage.scrollLeft, nt: stage.scrollTop, moved: false };
       stage.setPointerCapture(e.pointerId);
     });
+    stage.addEventListener('mousedown', e => { if (drag) e.preventDefault(); });
     stage.addEventListener('pointermove', e => {
       if (!drag) return;
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.moved && Math.hypot(dx, dy) > 4) { drag.moved = true; stage.classList.add('is-dragging'); }
-      if (drag.moved) { stage.scrollLeft = drag.l - dx; stage.scrollTop = drag.t - dy; }
+      if (!drag.moved) return;
+      drag.nl = drag.l - dx; drag.nt = drag.t - dy;
+      if (!panRaf) panRaf = requestAnimationFrame(() => {
+        panRaf = 0;
+        if (drag) { stage.scrollLeft = drag.nl; stage.scrollTop = drag.nt; }
+      });
     });
-    const endDrag = () => { if (!drag) return; suppressClick = drag.moved; drag = null; stage.classList.remove('is-dragging'); };
+    const endDrag = () => {
+      if (!drag) return;
+      if (drag.moved) { stage.scrollLeft = drag.nl; stage.scrollTop = drag.nt; }   // land exactly where the pointer let go
+      suppressClick = drag.moved; drag = null; stage.classList.remove('is-dragging');
+    };
     stage.addEventListener('pointerup', endDrag);
     stage.addEventListener('pointercancel', endDrag);
+    stage.addEventListener('lostpointercapture', endDrag);
     // Trackpad pinch (and Ctrl + wheel) zooms
     stage.addEventListener('wheel', e => {
       if (!e.ctrlKey) return;
